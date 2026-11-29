@@ -501,61 +501,45 @@ and provisioned storage billed whether you use it or not.
 | `AWS::SMSVOICE::RcsAgent` | not estimated: the $200 monthly agent maintenance fee starts once the agent is launched, after carrier testing outside CloudFormation |
 | `AWS::Lightsail::LoadBalancer`, `Disk`, `Container`, `StaticIp` | load balancer hourly, disk GB-month, container service nodes hourly × `Scale` (billed while disabled too), static IP hourly while not attached |
 | `AWS::Lightsail::Bucket`, `Distribution` | monthly bundle by the size in `BundleId` (`small_*`, `medium_*`, `large_*`) |
+| `AWS::Lightsail::Instance` | hourly bundle named by `BundleId` (`nano` to `4xlarge`, Windows, IPv6-only). Compute- and memory-optimized bundles are not estimated |
+| `AWS::Lightsail::Database` | hourly bundle named by `RelationalDatabaseBundleId` (`micro` to `large`, high-availability `_ha`); storage is part of the bundle |
 
 Usage-only charges are left out on purpose: S3, Lambda, Aurora storage and
 I/O, CloudWatch Logs, data transfer, requests.
 
 ### Not counted yet
 
-Common resource types that cost money with zero traffic but have no rule yet,
-such as WorkSpaces, AppStream 2.0, Lightsail and Elastic Beanstalk, are listed
-under `! not counted yet`. So are types whose cost the template can't size:
-account-level services (GuardDuty, Security Hub, Config recorders, CloudWatch
-OTel enrichment, CloudWatch Logs integrations, Macie, DevOps Guru, Audit Manager,
-Inspector CIS and code repository scans, CodeGuru Reviewer, AppFabric, IoT
-TwinMaker entities), Bedrock imported models, CloudFront distribution tenants, Route 53
-Resolver on Outposts, ECS gateways (ECS adds load balancers as services
-attach), and monitoring billed per resource or probe outside the template (EC2
-application status checks, Network Flow Monitor
-scopes, Network Security Manager deployments, network performance metric
-subscriptions), Elastic Disaster Recovery plan executions, SageMaker Partner
-AI Apps, Oracle Database@AWS, WorkSpaces Pools, Launch Wizard deployments,
-Service Catalog provisioned products, Lambda MicroVM images and Lightsail
-snapshots. So are snapshots and backups sized by their data (EBS, DocumentDB
-elastic clusters, Redshift Serverless, Timestream for InfluxDB, Managed Service
-for Apache Flink), HealthOmics read sets and Storage Gateway gateways, Image
-Builder images (build time charged once at creation), app block builders
-(created stopped), Inspector multi-cloud connectors, Network Flow Monitor
-monitors, AppFabric ingestions, Fraud Detector detectors, HealthAgent
-subscriptions, IoT SiteWise Edge gateways and Spot Instance requests, and new
-types whose price isn't published yet (Transit Gateway 1:1 NAT, Global Resolver
-core network endpoints, OpenSearch Ingestion pipeline endpoints, Cloud WAN
-context stores, MediaConnect source and destination endpoints, Security Agent
-private connections). MediaConnect flows and router I/O and MediaTailor channels are
-listed there too: CloudFormation creates them stopped, and they are billed once
-started. So are jobs charged once at creation (Security Agent pentest jobs,
-DataSync task executions) and types priced outside the template or with no
-published price (DataZone environments and projects, SageMaker inference
-components and monitoring schedules, Timestream tables, QuickSight topics,
-Supply Chain and others). Types known to cost nothing idle (IAM, S3, SQS, SNS, CloudWatch Logs,
-Lambda functions, subnets and route tables, configuration-only types, most one-off
-jobs billed once on deploy, retired services, and so on) are left out. That list names each type
-(about 1,800, from a check of every CloudFormation type); only `Custom::`
-resources are matched by prefix, so a new type in a service that is otherwise
-free still gets a line.
-Every other type with no rule is listed under `? no rule` and assumed $0 idle,
-so a resource that may cost money never disappears without a line.
-Partly supported types (Spot
-node groups of several instance types, EMR instance fleets with Spot capacity or several instance
-types, Aurora Serverless v1 (past end of support), instances in
-Local Zones, canaries on a cron schedule, fleets of several
-instance types, Batch compute environments with `MinvCpus` above 0, and
-GameLift fleets on Spot or in remote locations, FleetIQ game server groups
-that use Spot, event source mappings with provisioned pollers, and Glue triggers
-and crawlers that run on a schedule or start a streaming job, and AppFlow
-flows, DataBrew schedules, Enhanced mode DataSync tasks, Image Builder pipelines
-and Timestream scheduled queries that run on a schedule) are listed under
-`? could not estimate`.
+Resources without a price still get a line in the report, under one of:
+
+- `! not counted yet`: types that may cost money idle but are not estimated
+- `? could not estimate`: resources with a rule whose settings the rule can't price
+- `? no rule`: types with no rule, assumed $0 idle
+
+The main types under `! not counted yet`, and why:
+
+| Why | Main types |
+|---|---|
+| No rule yet | WorkSpaces, AppStream 2.0 fleets, EC2 Dedicated Hosts, Elastic Beanstalk environments, MediaLive channels |
+| Priced by how the whole account is used | GuardDuty, Security Hub, Config recorders, Shield Advanced, Macie, DevOps Guru, Audit Manager, Inspector CIS and code scans, CodeGuru Reviewer, CloudWatch OTel enrichment, CloudWatch Logs integrations |
+| Priced by resources or counts outside the template | ECS gateways, EC2 application status checks, Network Flow Monitor, Network Security Manager, network performance metrics, IoT TwinMaker entities, Bedrock imported models, CloudFront distribution tenants, Route 53 Resolver on Outposts, Service Catalog products, Launch Wizard, WorkSpaces Pools, SageMaker Partner AI Apps, Elastic Disaster Recovery plan executions, Inspector multi-cloud connectors, AppFabric, Fraud Detector, IoT SiteWise Edge gateways, Spot Instance requests |
+| Priced by the data stored | snapshots and backups of EBS, Lightsail, DocumentDB elastic clusters, Redshift Serverless, Timestream for InfluxDB and Managed Service for Apache Flink, HealthOmics read sets, Storage Gateway, Lambda MicroVM images |
+| Created stopped, billed once started | MediaConnect flows and router I/O, MediaTailor channels, AppStream app block builders |
+| Charged once at creation | Image Builder images, Security Agent pentest jobs, DataSync task executions |
+| Not in the Price List, or no published price | Connect phone numbers, Oracle Database@AWS, DataZone, SageMaker inference components and monitoring schedules, Timestream tables, QuickSight topics, Supply Chain, Transit Gateway 1:1 NAT, Global Resolver, OpenSearch Ingestion pipeline endpoints, Cloud WAN context stores, MediaConnect endpoints, Security Agent private connections |
+
+Under `? could not estimate` are resources whose rule covers only some settings:
+
+- Spot node groups and fleets of several instance types, EMR instance fleets with Spot or several instance types
+- GameLift fleets on Spot or in remote locations, FleetIQ game server groups that use Spot
+- Batch compute environments with `MinvCpus` above 0, event source mappings with provisioned pollers
+- anything on a schedule (cron canaries, Glue triggers and crawlers, AppFlow flows, DataBrew, Image Builder pipelines, Timestream scheduled queries), and Glue triggers that start a streaming job
+- Enhanced mode DataSync tasks, instances in Local Zones, Aurora Serverless v1 (past end of support)
+
+Types known to cost nothing idle (IAM, S3, SQS, SNS, CloudWatch Logs, Lambda
+functions, subnets and route tables, configuration-only types and so on) get no
+line. That list names about 1,800 types, from a check of every CloudFormation
+type. Only `Custom::` resources are matched by prefix, so a new type in an
+otherwise free service still shows up under `? no rule`.
 
 ## Assumptions
 

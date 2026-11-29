@@ -453,12 +453,40 @@ jobs:
 | `AWS::SMSVOICE::RcsAgent` | 見積もらない。月額$200のエージェント維持費は、CloudFormationの外でキャリアのテストを終えてエージェントを公開してからかかる |
 | `AWS::Lightsail::LoadBalancer`、`Disk`、`Container`、`StaticIp` | ロードバランサーの時間料金、ディスクのGB月額、コンテナサービスのノードの時間料金×`Scale`（無効にしていても課金される）、インスタンスにアタッチしていない静的IPの時間料金 |
 | `AWS::Lightsail::Bucket`、`Distribution` | `BundleId`のサイズ（`small_*`、`medium_*`、`large_*`）ごとの月額バンドル料金 |
+| `AWS::Lightsail::Instance` | `BundleId`のバンドル（`nano`〜`4xlarge`、Windows、IPv6のみ）の時間料金。コンピューティング最適化とメモリ最適化のバンドルは見積もらない |
+| `AWS::Lightsail::Database` | `RelationalDatabaseBundleId`のバンドル（`micro`〜`large`、高可用性の`_ha`）の時間料金。ストレージはバンドルに含まれる |
 
 使った分だけかかる費用は、意図して対象から外しています。S3、Lambda、AuroraのストレージとI/O、CloudWatch Logs、データ転送、リクエスト料金がこれに当たります。
 
 ### まだ見積もらないもの
 
-アクセスがゼロでも費用がかかるのに、まだルールのないリソースタイプのうち、よく使われるもの（WorkSpaces、AppStream 2.0、Lightsail、Elastic Beanstalkなど）は、`! not counted yet`に載せます。テンプレートから費用を見積もれないタイプも、ここに載せます。該当するのはアカウント単位のサービス（GuardDuty、Security Hub、Configのレコーダー、CloudWatchのOTelエンリッチメント、CloudWatch Logsのインテグレーション、Macie、DevOps Guru、Audit Manager、InspectorのCISスキャンとコードリポジトリのスキャン、CodeGuru Reviewer、AppFabric、IoT TwinMakerのエンティティ）、Bedrockにインポートしたモデル、CloudFrontのディストリビューションテナント、OutpostsのRoute 53 Resolver、ECSのゲートウェイ（サービスをつなぐとECSがロードバランサーを追加します）と、テンプレートの外にあるリソースやプローブの数で決まる監視（EC2のアプリケーションステータスチェック、Network Flow Monitorのスコープ、Network Security Managerのデプロイ、ネットワークパフォーマンスのメトリクスのサブスクリプション）、Elastic Disaster Recoveryの復旧計画の実行、SageMakerのパートナーAIアプリ、Oracle Database@AWS、WorkSpaces Pools、Launch Wizardのデプロイ、Service Catalogでプロビジョニングした製品、LambdaのMicroVMイメージ、Lightsailのスナップショットです。データ量で費用が決まるスナップショットとバックアップ（EBS、DocumentDBのエラスティッククラスター、Redshift Serverless、Timestream for InfluxDB、Managed Service for Apache Flink）、HealthOmicsのリードセット、Storage Gatewayのゲートウェイ、Image Builderのイメージ（作るときにビルド時間が一度だけ課金されます）、アプリブロックビルダー（停止した状態で作られます）、Inspectorのマルチクラウドコネクタ、Network Flow Monitorのモニター、AppFabricのインジェスト、Fraud Detectorのディテクター、HealthAgentのサブスクリプション、IoT SiteWise Edgeのゲートウェイ、スポットインスタンスのリクエストと、料金がまだ公開されていない新しいタイプ（Transit Gatewayの1:1 NAT、Global Resolverのコアネットワークエンドポイント、OpenSearch Ingestionのパイプラインエンドポイント、Cloud WANのコンテキストストア、MediaConnectのソースとデスティネーションのエンドポイント、Security Agentのプライベート接続）も、ここに載せます。MediaConnectのフローとルーターの入出力、MediaTailorのチャネルもここに載せます。CloudFormationはこれらを停止した状態で作り、開始すると課金が始まります。作るときに一度だけ課金されるジョブ（Security Agentのペネトレーションテスト、DataSyncのタスクの実行）と、費用がテンプレートの外で決まるか料金が公開されていないタイプ（DataZoneの環境とプロジェクト、SageMakerの推論コンポーネントとモニタリングのスケジュール、Timestreamのテーブル、QuickSightのトピック、Supply Chainなど）も、ここに載せます。アイドル時に費用がかからないとわかっているタイプ（IAM、S3、SQS、SNS、CloudWatch Logs、Lambda関数、サブネットやルートテーブル、設定だけのタイプ、デプロイ時に一度だけ課金されるジョブの大半、提供が終わったサービスなど）は載せません。費用がかからないタイプは、すべてのCloudFormationタイプを調べた結果をもとに約1,800件を1つずつ名前で挙げていて、プレフィックスで判定するのは`Custom::`のリソースだけです。そのため、ほかのタイプが無料のサービスに新しいタイプが加わっても、そのタイプは`? no rule`に載ります。それ以外のルールのないタイプは、アイドル時$0とみなして`? no rule`に載せます。費用がかかるかもしれないリソースが、行を出さずに消えることはありません。一部だけ対応しているリソース（複数のインスタンスタイプを使うSpotのノードグループ、Spotの容量を使うか複数のインスタンスタイプを使うEMRのインスタンスフリート、Aurora Serverless v1（サポート終了済み）、Local Zonesのインスタンス、cronのスケジュールで動くカナリア、複数のインスタンスタイプを使うフリート、`MinvCpus`が0より大きいBatchのコンピューティング環境、SpotやリモートロケーションのGameLiftフリート、Spotを使うFleetIQのゲームサーバーグループ、プロビジョニングしたイベントポーラーを使うイベントソースマッピング、スケジュールで動くかストリーミングジョブを開始するGlueのトリガーとクローラー、スケジュールで動くAppFlowのフロー、DataBrewのスケジュール、拡張モードのDataSyncタスク、Image Builderのパイプライン、Timestreamのスケジュールされたクエリ）は、`? could not estimate`に載ります。
+金額を出せないリソースも、レポートから消さずに次のどれかに出します。
+
+- `! not counted yet`：アイドルでも費用がかかりうるが、見積もっていないタイプ
+- `? could not estimate`：ルールはあるが、その設定では金額を出せないリソース
+- `? no rule`：ルールがなく、アイドル時は$0とみなしたタイプ
+
+`! not counted yet`に出る主なタイプと、見積もらない理由です。
+
+| 理由 | 主なタイプ |
+|---|---|
+| ルールがまだない | WorkSpaces、AppStream 2.0のフリート、EC2のDedicated Hosts、Elastic Beanstalkの環境、MediaLiveのチャネル |
+| アカウント全体の使い方で決まる | GuardDuty、Security Hub、Configのレコーダー、Shield Advanced、Macie、DevOps Guru、Audit Manager、InspectorのCISスキャンとコードスキャン、CodeGuru Reviewer、CloudWatchのOTelエンリッチメント、CloudWatch Logsのインテグレーション |
+| テンプレートの外にあるリソースや件数で決まる | ECSのゲートウェイ、EC2のアプリケーションステータスチェック、Network Flow Monitor、Network Security Manager、ネットワークパフォーマンスのメトリクス、IoT TwinMakerのエンティティ、Bedrockにインポートしたモデル、CloudFrontのディストリビューションテナント、OutpostsのRoute 53 Resolver、Service Catalogの製品、Launch Wizard、WorkSpaces Pools、SageMakerのパートナーAIアプリ、Elastic Disaster Recoveryの復旧計画の実行、Inspectorのマルチクラウドコネクタ、AppFabric、Fraud Detector、IoT SiteWise Edgeのゲートウェイ、スポットインスタンスのリクエスト |
+| 保存するデータの量で決まる | EBS、Lightsail、DocumentDB Elastic、Redshift Serverless、Timestream for InfluxDB、Managed Service for Apache Flinkのスナップショットとバックアップ、HealthOmicsのリードセット、Storage Gateway、LambdaのMicroVMイメージ |
+| 停止した状態で作られ、開始すると課金される | MediaConnectのフローとルーターの入出力、MediaTailorのチャネル、AppStreamのアプリブロックビルダー |
+| 作るときに一度だけ課金される | Image Builderのイメージ、Security Agentのペネトレーションテスト、DataSyncのタスクの実行 |
+| 料金がPrice Listにないか、公開されていない | Connectの電話番号、Oracle Database@AWS、DataZone、SageMakerの推論コンポーネントとモニタリングのスケジュール、Timestreamのテーブル、QuickSightのトピック、Supply Chain、Transit Gatewayの1:1 NAT、Global Resolver、OpenSearch Ingestionのパイプラインエンドポイント、Cloud WANのコンテキストストア、MediaConnectのエンドポイント、Security Agentのプライベート接続 |
+
+`? could not estimate`に出るのは、次のような一部の設定にだけ対応しているリソースです。
+
+- 複数のインスタンスタイプを使うSpotのノードグループとフリート、Spotか複数のインスタンスタイプを使うEMRのインスタンスフリート
+- SpotかリモートロケーションのGameLiftフリート、Spotを使うFleetIQのゲームサーバーグループ
+- `MinvCpus`が0より大きいBatchのコンピューティング環境、プロビジョニングしたイベントポーラーを使うイベントソースマッピング
+- スケジュールで動くもの（cronのカナリア、Glueのトリガーとクローラー、AppFlowのフロー、DataBrew、Image Builderのパイプライン、Timestreamのスケジュールされたクエリ）と、ストリーミングジョブを開始するGlueのトリガー
+- 拡張モードのDataSyncタスク、Local Zonesのインスタンス、Aurora Serverless v1（サポート終了済み）
+
+アイドル時に費用がかからないとわかっているタイプ（IAM、S3、SQS、SNS、CloudWatch Logs、Lambda関数、サブネットやルートテーブル、設定だけのタイプなど）は、どこにも出しません。この一覧は、すべてのCloudFormationタイプを調べて約1,800件を名前で持っています。プレフィックスで判定するのは`Custom::`だけなので、無料のサービスに新しいタイプが増えても、そのタイプは`? no rule`に出ます。
 
 ## 前提
 

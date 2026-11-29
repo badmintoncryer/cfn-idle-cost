@@ -1586,7 +1586,7 @@ func (e *est) fargateShare(cps []any, n float64) (float64, string) {
 // They are listed in the report instead of being skipped silently.
 var notCounted = []string{
 	"AWS::WorkSpaces::Workspace", "AWS::AppStream::Fleet", "AWS::EC2::Host",
-	"AWS::ElasticBeanstalk::Environment", "AWS::Lightsail::Instance", "AWS::Lightsail::Database",
+	"AWS::ElasticBeanstalk::Environment",
 	"AWS::MediaLive::Channel", "AWS::Shield::Protection",
 	"AWS::Connect::PhoneNumber", // not in the Price List
 	"AWS::Bedrock::ImportedModel", "AWS::CloudFront::DistributionTenant",

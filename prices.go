@@ -573,7 +573,8 @@ var selectors = []selector{
 		key: func(a map[string]string, u string) string { return keep(u, "Proforma-Accounts") }},
 	{name: "lightsail", service: "AmazonLightsail",
 		key: func(a map[string]string, u string) string {
-			if strings.HasPrefix(u, "ContainerSvcUsage:") && !strings.HasSuffix(u, "-Free") {
+			if strings.HasPrefix(u, "ContainerSvcUsage:") && !strings.HasSuffix(u, "-Free") ||
+				strings.HasPrefix(u, "BundleUsage:") || strings.HasPrefix(u, "DatabaseUsage:") {
 				return u
 			}
 			return keep(u, "LoadBalancerUsage", "DiskUsage", "UnusedStaticIP", "Storage-BundleUsage:5GB", "Storage-BundleUsage:100GB",
