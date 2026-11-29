@@ -606,6 +606,12 @@ var selectors = []selector{
 		key: func(a map[string]string, u string) string { return keep(u, "Policy") }},
 	{name: "nsm", service: "AWSNSM",
 		key: func(a map[string]string, u string) string { return keep(u, "Usage-Trigger-Policy") }},
+	// The per-account infrastructure fee billed in any month the account has Topics or Pro users.
+	{name: "quicksight", service: "AmazonQuickSight", families: []string{"Business Analytics"},
+		key: func(a map[string]string, u string) string { return keep(u, "Amazon-Q-QS-Fee") }},
+	// The per-entity fee of the Standard pricing mode.
+	{name: "twinmaker", service: "IoTTwinMaker",
+		key: func(a map[string]string, u string) string { return keep(u, "IoTTwinMaker-Entities") }},
 	// The Pro- and Enterprise- plan variants are separate usagetypes.
 	{name: "ses", service: "AmazonSES",
 		key: func(a map[string]string, u string) string {

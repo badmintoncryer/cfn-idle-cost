@@ -88,6 +88,13 @@ func init() {
 	rules["AWS::MediaLive::Channel"] = func(e *est, p map[string]any) {
 		e.hourly(1, "", "medialive|INACTIVE_CHANNEL", "idle channel (created idle; a running one bills per input and output instead)")
 	}
+	rules["AWS::IoTTwinMaker::Entity"] = func(e *est, p map[string]any) {
+		e.assuming = &Assumption{What: "the account is in the Standard pricing mode, the default (Basic has no entity fee; Tiered bundle bills by entity tier)"}
+		defer func() { e.assuming = nil }()
+		e.monthly(1, "", "twinmaker|IoTTwinMaker-Entities", "entity (Standard pricing mode)")
+	}
+	rules["AWS::QuickSight::Topic"] = quickSightTopic
+	rules["AWS::QuickSight::TopicV2"] = quickSightTopic
 	rules["AWS::AppStream::Fleet"] = appStreamFleet
 	rules["AWS::ElasticBeanstalk::Environment"] = beanstalkEnvironment
 	rules["AWS::ElasticLoadBalancingProxy::Proxy"] = func(e *est, p map[string]any) {
@@ -470,4 +477,20 @@ func beanstalkEnvironment(e *est, p map[string]any) {
 			panic(unresolved("LoadBalancerType " + lb + " is not supported"))
 		}
 	}
+}
+
+// quickSightTopic puts the $250 infrastructure fee, billed once per account in
+// each month the account has Topics or Pro users, on the first Topic of the stack.
+func quickSightTopic(e *est, p map[string]any) {
+	for _, id := range sortedIDs(e.st.Resources) {
+		if id == e.id {
+			break
+		}
+		if in(e.st.Resources[id].Type, "AWS::QuickSight::Topic", "AWS::QuickSight::TopicV2") {
+			return
+		}
+	}
+	e.assuming = &Assumption{What: "the account has no other Topics or Pro users, which would already bill the fee"}
+	defer func() { e.assuming = nil }()
+	e.monthly(1, "", "quicksight|Amazon-Q-QS-Fee", "Quick Sight infrastructure fee, once per account (Topics or Pro users)")
 }

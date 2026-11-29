@@ -225,7 +225,7 @@ var free = []string{
 	"AWS::Deadline::MeteredProduct", "AWS::Deadline::Monitor", "AWS::Deadline::Queue", "AWS::Deadline::QueueEnvironment",
 	"AWS::Deadline::QueueFleetAssociation", "AWS::Deadline::QueueLimitAssociation", "AWS::Deadline::StorageProfile",
 	"AWS::Detective::Graph", "AWS::Detective::MemberInvitation", "AWS::Detective::OrganizationAdmin",
-	"AWS::DevOpsAgent::Asset", "AWS::DevOpsAgent::Association", "AWS::DevOpsAgent::Service", "AWS::DevOpsAgent::Trigger",
+	"AWS::DevOpsAgent::AgentSpace", "AWS::DevOpsAgent::Asset", "AWS::DevOpsAgent::Association", "AWS::DevOpsAgent::Service", "AWS::DevOpsAgent::Trigger",
 	"AWS::DevOpsGuru::LogAnomalyDetectionIntegration", "AWS::DevOpsGuru::NotificationChannel",
 	"AWS::DirectConnect::DirectConnectGateway", "AWS::DirectConnect::Lag", "AWS::DirectConnect::PublicVirtualInterface",
 	"AWS::DocDB::DBCluster", "AWS::DocDB::DBClusterParameterGroup", "AWS::DocDB::DBSubnetGroup",
