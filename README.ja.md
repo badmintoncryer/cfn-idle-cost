@@ -260,6 +260,7 @@ jobs:
 | `AWS::ElasticLoadBalancingV2::LoadBalancer` | ALB、NLB、GWLBの時間料金。internet-facingなら、サブネットごとにパブリックIPv4を1つ（`dualstack-without-public-ipv4`なら数えません） |
 | `AWS::ElasticLoadBalancing::LoadBalancer` | Classic Load Balancerの時間料金 |
 | `AWS::EC2::Instance` | インスタンスの時間料金（Linux、またはライセンス込みのWindows。OSの読み方は[前提](#前提)を参照）、`BlockDeviceMappings`のEBSボリューム、起動時に割り当てられるパブリックIPv4 |
+| `AWS::EC2::Host` | `InstanceFamily`か`InstanceType`のファミリーのDedicated Hostの時間料金。インスタンスを動かしていなくても、確保した時点から課金される。Outposts上のホストは見積もらない |
 | `AWS::AutoScaling::AutoScalingGroup` | インスタンスの時間料金×`DesiredCapacity`（なければ`MinSize`）、EBSボリューム、起動時に割り当てられるパブリックIPv4。起動テンプレートか起動設定から読みます。`MixedInstancesPolicy`ではオンデマンドの分（`OnDemandBaseCapacity`と、残りの`OnDemandPercentageAboveBaseCapacity`、端数は切り上げ）だけを、最初のオーバーライドのタイプで数え、Spotの分はそのタイプのSpotの割引率で数えます（[前提](#前提)を参照）。EBSとIPv4は全台分です |
 | `AWS::EC2::Volume` | 容量、gp3の3000 IOPS・125 MiB/sを超える分、io1・io2のIOPS |
 | `AWS::RDS::DBInstance` | インスタンスの時間料金（シングルAZ・マルチAZ。MySQL、PostgreSQL、MariaDBと、ライセンスモデルごとのOracleとSQL Server）、割り当てたストレージ（リードレプリカはソースのもの、`AdditionalStorageVolumes`も含む）、プロビジョンドIOPS、gp3の基準値を超えるIOPSとスループット。Auroraは、プロビジョンドのインスタンスか、Serverless v2の最小ACU（I/O-Optimizedにも対応）。`EngineVersion`（Auroraはクラスターのもの）が価格の基準日に標準サポートを過ぎていれば、RDS延長サポートの料金をvCPUごと（マルチAZのスタンバイを含む）か最小ACUごとに、1〜2年目または3年目の単価で加えます。`DatabaseInsightsMode`が`advanced`なら、Database InsightsをvCPUごとか最小ACUごとに加えます |
@@ -470,7 +471,7 @@ jobs:
 
 | 理由 | 主なタイプ |
 |---|---|
-| ルールがまだない | WorkSpaces、AppStream 2.0のフリート、EC2のDedicated Hosts、Elastic Beanstalkの環境、MediaLiveのチャネル |
+| ルールがまだない | WorkSpaces、AppStream 2.0のフリート、Elastic Beanstalkの環境、MediaLiveのチャネル |
 | アカウント全体の使い方で決まる | GuardDuty、Security Hub、Configのレコーダー、Shield Advanced、Macie、DevOps Guru、Audit Manager、InspectorのCISスキャンとコードスキャン、CodeGuru Reviewer、CloudWatchのOTelエンリッチメント、CloudWatch Logsのインテグレーション |
 | テンプレートの外にあるリソースや件数で決まる | ECSのゲートウェイ、EC2のアプリケーションステータスチェック、Network Flow Monitor、Network Security Manager、ネットワークパフォーマンスのメトリクス、IoT TwinMakerのエンティティ、Bedrockにインポートしたモデル、CloudFrontのディストリビューションテナント、OutpostsのRoute 53 Resolver、Service Catalogの製品、Launch Wizard、WorkSpaces Pools、SageMakerのパートナーAIアプリ、Elastic Disaster Recoveryの復旧計画の実行、Inspectorのマルチクラウドコネクタ、AppFabric、Fraud Detector、IoT SiteWise Edgeのゲートウェイ、スポットインスタンスのリクエスト |
 | 保存するデータの量で決まる | EBS、Lightsail、DocumentDB Elastic、Redshift Serverless、Timestream for InfluxDB、Managed Service for Apache Flinkのスナップショットとバックアップ、HealthOmicsのリードセット、Storage Gateway、LambdaのMicroVMイメージ |

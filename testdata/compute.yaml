@@ -123,3 +123,7 @@ Resources:
         InstanceType: r7g.large.search
         InstanceCount: 2
         NodeOptions: [{ NodeType: coordinator, NodeConfig: { Enabled: true, Type: m7g.large.search, Count: 2 } }]
+  # Dedicated Hosts: billed per family from allocation; an Outpost host is paid with the Outpost.
+  HostFamily: { Type: AWS::EC2::Host, Properties: { AvailabilityZone: us-east-1a, InstanceFamily: c5 } }
+  HostType: { Type: AWS::EC2::Host, Properties: { AvailabilityZone: us-east-1a, InstanceType: mac2-m2.metal } }
+  HostOutpost: { Type: AWS::EC2::Host, Properties: { AvailabilityZone: us-east-1a, InstanceType: c5.large, OutpostArn: arn:aws:outposts:us-east-1:111122223333:outpost/op-1 } }

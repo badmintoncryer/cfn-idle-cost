@@ -1,14 +1,16 @@
-us-east-1 · 1 stack · idle ≈ $15857/mo · $41 of it on assumptions
+us-east-1 · 1 stack · idle ≈ $19713/mo · $41 of it on assumptions
 
-compute                          $15857/mo
+compute                          $19713/mo
   LimitlessStandby  ×32 ACU       $3738  Limitless shard group minimum capacity, ComputeRedundancy 1 (standby shards)
   LimitlessMin      ×28 ACU       $3270  Limitless shard group minimum capacity
+  HostFamily        ×1            $3214  c5 Dedicated Host (billed from allocation, used or not)
   LustreTiering     ×4000 MB/s    $2080  Intelligent-Tiering throughput capacity (storage and metadata IOPS not counted)
   LustreTiering     ×32 GB        $2.88  SSD read cache
   Limitless         ×16 ACU       $1869  Limitless shard group minimum capacity
   Cache             ×1200 GB      $1596  cache storage (1000 MB/s per TiB)
   WebApp2           ×2 units       $730  web app units
   Experiment        ×1             $657  running experiment (creating it starts the run)
+  HostType          ×1             $641  mac2-m2 Dedicated Host (billed from allocation, used or not)
   Search            ×2             $244  r7g.large.search data nodes
   Search            ×2             $199  m7g.large.search coordinator nodes
   WebApp            ×1 units       $365  web app units
@@ -52,11 +54,12 @@ compute                          $15857/mo
   compute  AsgAmi, WarmAmi  8 GB gp3 root volume per instance, the Amazon Linux default (the AMI's size is not in the template). Set it: VolumeSize and VolumeType of the root device (/dev/xvda or /dev/sda1) in BlockDeviceMappings
   compute  WarmRunning  Linux assumed: ImageId doesn't say the OS. Set it: --os WarmRunning=windows (or Metadata cfn-idle-cost: {os: windows})
 
-? could not estimate: 6
+? could not estimate: 7
   compute  BlueGreenSub  Source does not point to a resource in this template
   compute  ContainerSpot  Spot fleets are not supported
   compute  Crawler  runs on cron(0 1 * * ? *); each run bills at least 10 minutes of DPUs Glue chooses
   compute  FleetIQSpot  BalancingStrategy SPOT_PREFERRED launches Spot instances, which are not supported
+  compute  HostOutpost  hosts on an Outpost are paid for with the Outpost
   compute  TrigScheduled  runs its actions on cron(0 * * * ? *); DPU time per run is not known
   compute  TrigStream  starts streaming job StreamJob, which runs until stopped
 

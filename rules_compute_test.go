@@ -13,6 +13,7 @@ var computePrices = &Prices{Source: "test prices", AsOf: "2026-10-20", Regions: 
 		"rds|Aurora:IO-OptimizedLimitlessACUUsage-Limitless|21": 0.16, "rds|InstanceUsage:db.r6g.large|21": 0.26,
 		"rds|InstanceUsage:db.t4g.micro|14": 0.016, "rds|InstanceUsage:db.t4g.small|14": 0.032, "rds|RDS:GP3-Storage|14": 0.115,
 		"ec2|t3.micro": 0.0104, "ebs|EBS:VolumeUsage.gp3": 0.08, "ec2|c5.large": 0.085,
+		"ec2host|c5": 4.403, "ec2host|mac2-m2": 0.878,
 		"gamelift|Linux|c5.large": 0.109, "gamelift|LinuxFleetIQ|c5.large": 0.017,
 		"fargate|Fargate-vCPU-Hours:perCPU": 0.04048, "fargate|Fargate-GB-Hours": 0.004445, "vpc|PublicIPv4:InUseAddress": 0.005,
 		"elb|Load Balancer-Application": 0.0225, "eks|AmazonEKSCapabilities-ArgoCD-Hours:perCapability": 0.03,
