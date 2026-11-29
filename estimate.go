@@ -1585,7 +1585,7 @@ func (e *est) fargateShare(cps []any, n float64) (float64, string) {
 // notCounted are types that may cost money with zero traffic but have no rule yet.
 // They are listed in the report instead of being skipped silently.
 var notCounted = []string{
-	"AWS::Shield::Protection",
+	"AWS::Shield::Protection",    // the organization's Shield Advanced subscription, plus data transfer
 	"AWS::WorkSpaces::Workspace", // the bundle ID doesn't say the hardware, OS or volumes the price depends on
 	"AWS::Connect::PhoneNumber",  // not in the Price List
 	"AWS::Bedrock::ImportedModel", "AWS::CloudFront::DistributionTenant",
@@ -1599,7 +1599,7 @@ var notCounted = []string{
 	"AWS::Macie::Session", "AWS::Macie::Member", "AWS::DevOpsGuru::ResourceCollection", "AWS::AuditManager::Assessment",
 	"AWS::InspectorV2::CisScanConfiguration", "AWS::InspectorV2::CodeSecurityScanConfiguration",
 	"AWS::CodeGuruReviewer::RepositoryAssociation", "AWS::AppFabric::IngestionDestination", // priced by resources, users or code outside the template
-	"AWS::IoTTwinMaker::Entity", "AWS::IoTTwinMaker::SyncJob", // per entity in the account's Standard pricing mode
+	"AWS::IoTTwinMaker::SyncJob",                                    // creates entities the template does not list
 	"AWS::DRS::RecoveryPlanExecution", "AWS::SageMaker::PartnerApp", // instances the template does not name
 	"AWS::MediaConnect::Flow", "AWS::MediaConnect::FlowOutput", "AWS::MediaConnect::RouterInput",
 	"AWS::MediaConnect::RouterOutput", "AWS::MediaTailor::Channel", // created stopped, billed once started
@@ -1613,8 +1613,8 @@ var notCounted = []string{
 	"AWS::DataZone::Environment", "AWS::DataZone::Project", "AWS::SageMaker::InferenceComponent",
 	"AWS::SageMaker::MonitoringSchedule", "AWS::SMSVOICE::SenderId", "AWS::Timestream::Table",
 	"AWS::LicenseManagerUserSubscriptions::LicenseServerEndpoint", "AWS::MediaLive::SignalMap",
-	"AWS::APS::AnomalyDetector", "AWS::QuickSight::Topic", "AWS::QuickSight::TopicV2", "AWS::IoTSiteWise::Dataset",
-	"AWS::DevOpsAgent::AgentSpace", "AWS::DevOpsAgent::PrivateConnection", "AWS::CustomerProfiles::Recommender",
+	"AWS::APS::AnomalyDetector", "AWS::IoTSiteWise::Dataset",
+	"AWS::DevOpsAgent::PrivateConnection", "AWS::CustomerProfiles::Recommender",
 	"AWS::ODB::OdbNetwork", "AWS::CodeBuild::Sandbox", "AWS::SCN::Instance", "AWS::SCN::Namespace",
 	"AWS::SCN::Dataset", "AWS::SCN::DataIntegrationFlow", // priced outside the template, or the price isn't published
 	"AWS::EC2::Snapshot", "AWS::DocDBElastic::ClusterSnapshot", "AWS::RedshiftServerless::Snapshot",

@@ -205,3 +205,12 @@ Resources:
   EbNoType:
     Type: AWS::ElasticBeanstalk::Environment
     Properties: { ApplicationName: app, SolutionStackName: 64bit Amazon Linux 2023 v6.6.0 running Node.js 22 }
+  TwinEntity:
+    Type: AWS::IoTTwinMaker::Entity
+    Properties: { WorkspaceId: ws, EntityName: furnace }
+  TopicA:
+    Type: AWS::QuickSight::Topic
+    Properties: { AwsAccountId: "123456789012", TopicId: a, Name: a }
+  TopicB:
+    Type: AWS::QuickSight::TopicV2
+    Properties: { AwsAccountId: "123456789012", TopicId: b, Name: b }

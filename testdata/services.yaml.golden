@@ -1,6 +1,6 @@
-us-east-1 · 1 stack · idle ≈ $82156/mo · $219 of it on assumptions
+us-east-1 · 1 stack · idle ≈ $82406/mo · $469 of it on assumptions
 
-services                       $82156/mo
+services                       $82406/mo
   PcsGpu          ×1           $40179  p5.48xlarge static compute nodes (MinInstanceCount; root volumes not counted)
   PcsGpu          ×1             $467  PCS node management fee
   Evs             ×4 hosts     $32067  i4i.metal hosts
@@ -10,6 +10,7 @@ services                       $82156/mo
   Pcs             ×1             $124  Slurm accounting (accounting storage not counted)
   M2              ×2             $453  M2.m5.large bluage runtime
   Fleet           ×2             $263  BUILD_GENERAL1_SMALL LINUX_CONTAINER reserved capacity (billed per minute, used or not)
+  TopicA          ×1             $250  ≈ Quick Sight infrastructure fee, once per account (Topics or Pro users)
   PcsNodes        ×2             $124  c5.large static compute nodes (MinInstanceCount; root volumes not counted)
   PcsNodes        ×2             $117  PCS node management fee
   FleetMulti      ×3             $219  ≈ stream.standard.medium Always-On fleet instances (Windows; user fees not counted)
@@ -55,11 +56,14 @@ services                       $82156/mo
   TollFree        ×1            $2.00  US TOLL_FREE number lease ($2 list price, not in the Price List)
   PaymentKey      ×1            $1.00  active key
   Cloud9          ×10 GB gp3    $0.80  EBS gp3 storage
+  TwinEntity      ×1            $0.05  ≈ entity (Standard pricing mode)
   ApiDiscovery    ×1            $0.00  discovery minimum waived: a documentation portal in this template covers 400 discovered APIs
   FleetStopped    ×0            $0.00  CloudFormation starts the fleet only with CreationPolicy StartFleet; once started, its instances bill hourly
 
-≈ assumptions: 1 (in the total; set them to firm it up)
+≈ assumptions: 3 (in the total; set them to firm it up)
+  services  TopicA  the account has no other Topics or Pro users, which would already bill the fee.
   services  FleetMulti  Windows: the image name doesn't say the OS. Set it: Metadata cfn-idle-cost: {os: linux} for an Amazon Linux image
+  services  TwinEntity  the account is in the Standard pricing mode, the default (Basic has no entity fee; Tiered bundle bills by entity tier).
 
 ? could not estimate: 16
   services  BillingGroupAuto  AutoAssociate adds accounts the template doesn't list
