@@ -127,6 +127,16 @@ var selectors = []selector{
 			return ""
 		},
 		liveFilter: byInstanceType},
+	// A Dedicated Host is priced per instance family (HostUsage:m5), whatever
+	// OS its instances run.
+	{name: "ec2host", service: "AmazonEC2", families: []string{"Dedicated Host"},
+		key: func(a map[string]string, u string) string {
+			if strings.HasPrefix(u, "HostUsage:") {
+				return a["instanceType"]
+			}
+			return ""
+		},
+		liveFilter: byInstanceType},
 	{name: "nat", service: "AmazonEC2", families: []string{"NAT Gateway"},
 		key: func(a map[string]string, u string) string { return keep(u, "NatGateway-Hours") }},
 	{name: "ebs", service: "AmazonEC2", families: []string{"Storage", "System Operation", "Provisioned Throughput"},

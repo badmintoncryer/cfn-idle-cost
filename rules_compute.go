@@ -7,6 +7,7 @@ import (
 )
 
 func init() {
+	rules["AWS::EC2::Host"] = dedicatedHost
 	rules["AWS::RDS::DBShardGroup"] = shardGroup
 	rules["AWS::RDS::Deployment"] = blueGreen
 	rules["AWS::AutoScaling::WarmPool"] = warmPool
@@ -314,4 +315,18 @@ func (e *est) snapStartCache(p map[string]any) {
 	}
 	mb := e.num(fp, "MemorySize", 128)
 	e.add(mb/1024, "GB", mb/1024*hoursPerMonth*3600*e.price("lambda|Lambda-SnapStart-Cached-GB-S"), fmt.Sprintf("SnapStart cache (%g MB)", mb))
+}
+
+// dedicatedHost bills a Dedicated Host by its instance family from allocation,
+// whether instances run on it or not. InstanceType (c5.large) pins the host to
+// one size; InstanceFamily (c5) allows mixed sizes; the price is the family's.
+func dedicatedHost(e *est, p map[string]any) {
+	if p["OutpostArn"] != nil {
+		panic(unresolved("hosts on an Outpost are paid for with the Outpost"))
+	}
+	fam := e.str(p, "InstanceFamily", "")
+	if fam == "" {
+		fam, _, _ = strings.Cut(e.mustStr(p, "InstanceType"), ".")
+	}
+	e.hourly(1, "", "ec2host|"+fam, fam+" Dedicated Host (billed from allocation, used or not)")
 }

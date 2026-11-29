@@ -308,6 +308,7 @@ and provisioned storage billed whether you use it or not.
 | `AWS::ElasticLoadBalancingV2::LoadBalancer` | ALB / NLB / GWLB hourly, plus one public IPv4 per subnet when internet-facing (none for `dualstack-without-public-ipv4`) |
 | `AWS::ElasticLoadBalancing::LoadBalancer` | Classic Load Balancer hourly |
 | `AWS::EC2::Instance` | instance hourly (Linux, or Windows with the license included; see [Assumptions](#assumptions) for how the OS is read), EBS volumes in `BlockDeviceMappings`, the public IPv4 it gets at launch |
+| `AWS::EC2::Host` | Dedicated Host hourly for the family in `InstanceFamily` or `InstanceType`, billed from allocation whether instances run on it or not. Hosts on an Outpost are not estimated |
 | `AWS::AutoScaling::AutoScalingGroup` | instance hourly × `DesiredCapacity` (or `MinSize`), EBS volumes and public IPv4 at launch, from its launch template or launch configuration. With a `MixedInstancesPolicy`: only the On-Demand part (`OnDemandBaseCapacity`, then `OnDemandPercentageAboveBaseCapacity` of the rest, rounded up) at the first override's type, and the Spot part at that type's Spot saving (see [Assumptions](#assumptions)); EBS and IPv4 are for all instances |
 | `AWS::EC2::Volume` | size, gp3 IOPS / throughput above 3000 / 125 MiB/s, io1 / io2 IOPS |
 | `AWS::RDS::DBInstance` | instance hourly (Single-AZ / Multi-AZ; MySQL, PostgreSQL, MariaDB, Oracle and SQL Server by license model), allocated storage (a read replica's from its source, plus `AdditionalStorageVolumes`), provisioned IOPS and throughput above the gp3 baseline. Aurora: provisioned instances, or Serverless v2 minimum ACU (I/O-Optimized aware). RDS Extended Support per vCPU (Multi-AZ standby included) or per minimum ACU when `EngineVersion` (the cluster's, for Aurora) is past the end of standard support on the date of the prices, at the year 1-2 or year 3 rate; Database Insights per vCPU or minimum ACU when `DatabaseInsightsMode` is `advanced` |
@@ -519,7 +520,7 @@ The main types under `! not counted yet`, and why:
 
 | Why | Main types |
 |---|---|
-| No rule yet | WorkSpaces, AppStream 2.0 fleets, EC2 Dedicated Hosts, Elastic Beanstalk environments, MediaLive channels |
+| No rule yet | WorkSpaces, AppStream 2.0 fleets, Elastic Beanstalk environments, MediaLive channels |
 | Priced by how the whole account is used | GuardDuty, Security Hub, Config recorders, Shield Advanced, Macie, DevOps Guru, Audit Manager, Inspector CIS and code scans, CodeGuru Reviewer, CloudWatch OTel enrichment, CloudWatch Logs integrations |
 | Priced by resources or counts outside the template | ECS gateways, EC2 application status checks, Network Flow Monitor, Network Security Manager, network performance metrics, IoT TwinMaker entities, Bedrock imported models, CloudFront distribution tenants, Route 53 Resolver on Outposts, Service Catalog products, Launch Wizard, WorkSpaces Pools, SageMaker Partner AI Apps, Elastic Disaster Recovery plan executions, Inspector multi-cloud connectors, AppFabric, Fraud Detector, IoT SiteWise Edge gateways, Spot Instance requests |
 | Priced by the data stored | snapshots and backups of EBS, Lightsail, DocumentDB elastic clusters, Redshift Serverless, Timestream for InfluxDB and Managed Service for Apache Flink, HealthOmics read sets, Storage Gateway, Lambda MicroVM images |

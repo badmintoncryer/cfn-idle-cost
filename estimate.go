@@ -1585,7 +1585,7 @@ func (e *est) fargateShare(cps []any, n float64) (float64, string) {
 // notCounted are types that may cost money with zero traffic but have no rule yet.
 // They are listed in the report instead of being skipped silently.
 var notCounted = []string{
-	"AWS::WorkSpaces::Workspace", "AWS::AppStream::Fleet", "AWS::EC2::Host",
+	"AWS::WorkSpaces::Workspace", "AWS::AppStream::Fleet",
 	"AWS::ElasticBeanstalk::Environment",
 	"AWS::MediaLive::Channel", "AWS::Shield::Protection",
 	"AWS::Connect::PhoneNumber", // not in the Price List
