@@ -92,6 +92,10 @@ func init() {
 	rules["AWS::ElasticBeanstalk::Environment"] = beanstalkEnvironment
 	rules["AWS::ElasticLoadBalancingProxy::Proxy"] = func(e *est, p map[string]any) {
 		e.hourly(1, "", "elb|LoadBalancer-Envoy", "ELB for Envoy proxy (LCUs not counted)")
+		if e.str(asMap(p["IpAddressingConfiguration"]), "Ipv4Addressability", "") == "internet-facing" {
+			n := float64(e.length(p, "Subnets"))
+			e.hourly(n, "IPv4", "vpc|PublicIPv4:InUseAddress", "public IPv4 per subnet (internet-facing; more as the proxy scales)")
+		}
 	}
 	rules["AWS::MediaLive::Multiplex"] = func(e *est, p map[string]any) {
 		e.hourly(1, "", "medialive|INACTIVE_MULTIPLEX", "idle multiplex (created idle; a running one costs more)")
@@ -315,24 +319,52 @@ func (e *est) lightsailBundle(p map[string]any, usage string, sizes map[string]s
 	e.monthly(1, "", "lightsail|"+usage+gb, gb+" "+what)
 }
 
-// appStreamOS maps a fleet's Platform to the Price List's operatingSystem.
-var appStreamOS = map[string]string{
-	"WINDOWS": "Windows", "WINDOWS_SERVER_2016": "Windows", "WINDOWS_SERVER_2019": "Windows",
-	"WINDOWS_SERVER_2022": "Windows", "WINDOWS_SERVER_2025": "Windows", "AMAZON_LINUX2": "Amazon Linux",
-	"RHEL8": "Red Hat Enterprise Linux", "ROCKY_LINUX8": "Rocky Linux",
+// appStreamImageOS reads the OS of an Always-On or On-Demand fleet from its
+// image name, as Platform is used only by Elastic fleets. AWS base images say
+// it (AppStream-WinServer2022-..., AppStream-AmazonLinux2-..., -RHEL8-,
+// -RockyLinux8-); for other names Metadata cfn-idle-cost os can set it.
+func (e *est) appStreamImageOS(p map[string]any) (os string, a *Assumption) {
+	switch v, _ := asMap(e.r.Metadata["cfn-idle-cost"])["os"].(string); strings.ToLower(v) {
+	case "windows":
+		return "Windows", nil
+	case "linux":
+		return "Amazon Linux", nil
+	}
+	img := strings.ToLower(e.str(p, "ImageName", "") + " " + e.str(p, "ImageArn", ""))
+	switch {
+	case strings.Contains(img, "amazonlinux"):
+		return "Amazon Linux", nil
+	case strings.Contains(img, "rhel"):
+		return "Red Hat Enterprise Linux", nil
+	case strings.Contains(img, "rocky"):
+		return "Rocky Linux", nil
+	case strings.Contains(img, "win"):
+		return "Windows", nil
+	}
+	return "Windows", &Assumption{What: "Windows: the image name doesn't say the OS",
+		Override: "Metadata cfn-idle-cost: {os: linux} for an Amazon Linux image"}
 }
 
 // appStreamFleet bills a fleet that CloudFormation starts (CreationPolicy
-// StartFleet): Always-On instances hourly, or the stopped-instance fee of
-// On-Demand ones. A fleet without StartFleet is created stopped. Per-user fees
-// (Windows RDS SALs) are not counted.
+// StartFleet): every Always-On instance at the running rate, every On-Demand
+// instance at the stopped-instance fee, plus root volume storage above the
+// included 200 GB, which bills whether instances run or not. Always-On
+// instances with default internet access also hold a public IPv4 address.
+// Elastic fleets bill only per streaming session. Per-user fees (Windows RDS
+// SALs) are not counted.
 func appStreamFleet(e *est, p map[string]any) {
-	ft := e.str(p, "FleetType", "ON_DEMAND")
-	if ft == "ELASTIC" {
-		return // billed per streaming session only
+	ft := e.str(p, "FleetType", "")
+	switch ft {
+	case "ELASTIC":
+		return
+	case "ALWAYS_ON", "ON_DEMAND":
+	case "":
+		panic(unresolved("FleetType is not set, and the API reference gives no default"))
+	default:
+		panic(unresolved("FleetType " + ft + " is not supported"))
 	}
 	if !e.flag(e.r.CreationPolicy, "StartFleet") {
-		e.none("created stopped (no CreationPolicy StartFleet); once started, its instances bill hourly")
+		e.none("CloudFormation starts the fleet only with CreationPolicy StartFleet; once started, its instances bill hourly")
 		return
 	}
 	cc := asMap(p["ComputeCapacity"])
@@ -343,33 +375,28 @@ func appStreamFleet(e *est, p map[string]any) {
 	}
 	t := e.mustStr(p, "InstanceType")
 	if ft == "ON_DEMAND" {
-		e.hourly(n, "", "appstreamfleet|StoppedInstance-fl", t+" On-Demand fleet instances, stopped until a user connects")
-		return
-	}
-	os, why := "", ""
-	if pl := e.str(p, "Platform", ""); pl != "" {
-		var ok bool
-		if os, ok = appStreamOS[pl]; !ok {
-			panic(unresolved("Platform " + pl + " is not supported yet"))
-		}
+		e.hourly(n, "", "appstreamfleet|StoppedInstance-fl", t+" On-Demand fleet instances at the stopped-instance fee (until a user connects)")
 	} else {
-		img := fmt.Sprint(p["ImageName"], p["ImageArn"])
-		for _, w := range []string{"Linux", "RHEL", "Rocky", "Ubuntu"} {
-			if strings.Contains(img, w) {
-				panic(unresolved("set Platform: the image name says Linux but not which"))
-			}
+		os, a := e.appStreamImageOS(p)
+		e.assuming = a
+		e.hourly(n, "", "appstreamfleet|"+t+":"+os, fmt.Sprintf("%s Always-On fleet instances (%s; user fees not counted)", t, os))
+		e.assuming = nil
+		if e.flag(p, "EnableDefaultInternetAccess") {
+			e.hourly(n, "IPv4", "vpc|PublicIPv4:InUseAddress", "public IPv4 per instance (default internet access)")
 		}
-		// ponytail: as for image builders, an image whose name doesn't say
-		// Linux is priced as Windows (license included).
-		os, why = "Windows", " assumed"
 	}
-	e.hourly(n, "", "appstreamfleet|"+t+":"+os, fmt.Sprintf("%s Always-On fleet instances (%s%s; user fees not counted)", t, os, why))
+	if size := e.num(asMap(p["RootVolumeConfig"]), "VolumeSizeInGb", 200); size > 200 {
+		e.monthly(n*(size-200), "GB", "appstreamfleet|Storage-fl", fmt.Sprintf("root volume storage above the included 200 GB (%g GB per instance)", size))
+	}
 }
 
 // beanstalkEnvironment bills the instances an environment keeps at its
-// minimum, and its load balancer or the Elastic IP of a single-instance
-// environment. Options come from the environment and from a configuration
-// template in the same template. Root volumes are not counted.
+// minimum, and its load balancer (Classic is the LoadBalancerType default) or
+// the Elastic IP of a single-instance environment. Worker environments have no
+// load balancer. Options come from the environment and from a configuration
+// template in the same template. Root volumes and the public IPv4 addresses of
+// the instances and the load balancer are not counted: the template doesn't
+// say how many there are.
 func beanstalkEnvironment(e *est, p map[string]any) {
 	opts := map[string]string{}
 	stack := e.str(p, "SolutionStackName", "") + e.str(p, "PlatformArn", "")
@@ -398,10 +425,10 @@ func beanstalkEnvironment(e *est, p map[string]any) {
 	if strings.EqualFold(opt("aws:ec2:instances", "EnableSpot", "false"), "true") {
 		panic(unresolved("EnableSpot is not supported yet"))
 	}
-	t := opt("aws:autoscaling:launchconfiguration", "InstanceType", "")
-	if t == "" {
-		t, _, _ = strings.Cut(opt("aws:ec2:instances", "InstanceTypes", ""), ",")
-		t = strings.TrimSpace(t)
+	// The first of InstanceTypes wins over the older InstanceType option.
+	t, _, _ := strings.Cut(opt("aws:ec2:instances", "InstanceTypes", ""), ",")
+	if t = strings.TrimSpace(t); t == "" {
+		t = opt("aws:autoscaling:launchconfiguration", "InstanceType", "")
 	}
 	if t == "" {
 		panic(unresolved("the instance type is not set (InstanceType or InstanceTypes); Elastic Beanstalk picks one by platform"))
@@ -422,7 +449,7 @@ func beanstalkEnvironment(e *est, p map[string]any) {
 	if strings.Contains(strings.ToLower(stack), "windows") {
 		key, os = "ec2win|", "Windows"
 	}
-	e.hourly(n, "", key+t, fmt.Sprintf("%s on-demand (%s), %s (root volumes not counted)", t, os, map[bool]string{true: "single instance", false: "MinSize"}[single]))
+	e.hourly(n, "", key+t, fmt.Sprintf("%s on-demand (%s), %s (root volumes and public IPv4 not counted)", t, os, map[bool]string{true: "single instance", false: "MinSize"}[single]))
 	worker := strings.EqualFold(e.str(asMap(p["Tier"]), "Name", "WebServer"), "Worker")
 	switch {
 	case worker:
@@ -432,16 +459,9 @@ func beanstalkEnvironment(e *est, p map[string]any) {
 	case strings.EqualFold(opt("aws:elasticbeanstalk:environment", "LoadBalancerIsShared", "false"), "true"):
 		// a shared Application Load Balancer is billed where it was created
 	default:
-		lb := opt("aws:elasticbeanstalk:environment", "LoadBalancerType", "")
-		if lb == "" {
-			e.assuming = &Assumption{What: "Classic Load Balancer, the API default for LoadBalancerType",
-				Override: "add LoadBalancerType to the aws:elasticbeanstalk:environment options"}
-			defer func() { e.assuming = nil }()
-			lb = "classic"
-		}
-		switch lb {
+		switch lb := opt("aws:elasticbeanstalk:environment", "LoadBalancerType", "classic"); lb {
 		case "classic":
-			e.hourly(1, "", "elb|Load Balancer", "Classic Load Balancer")
+			e.hourly(1, "", "elb|Load Balancer", "Classic Load Balancer (the LoadBalancerType default)")
 		case "application":
 			e.hourly(1, "", "elb|Load Balancer-Application", "Application Load Balancer")
 		case "network":

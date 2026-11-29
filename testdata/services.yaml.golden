@@ -1,6 +1,6 @@
-us-east-1 · 1 stack · idle ≈ $82040/mo · $18 of it on assumptions
+us-east-1 · 1 stack · idle ≈ $82156/mo · $219 of it on assumptions
 
-services                       $82040/mo
+services                       $82156/mo
   PcsGpu          ×1           $40179  p5.48xlarge static compute nodes (MinInstanceCount; root volumes not counted)
   PcsGpu          ×1             $467  PCS node management fee
   Evs             ×4 hosts     $32067  i4i.metal hosts
@@ -12,28 +12,33 @@ services                       $82040/mo
   Fleet           ×2             $263  BUILD_GENERAL1_SMALL LINUX_CONTAINER reserved capacity (billed per minute, used or not)
   PcsNodes        ×2             $124  c5.large static compute nodes (MinInstanceCount; root volumes not counted)
   PcsNodes        ×2             $117  PCS node management fee
-  FleetMulti      ×3             $219  stream.standard.medium Always-On fleet instances (Windows assumed; user fees not counted)
+  FleetMulti      ×3             $219  ≈ stream.standard.medium Always-On fleet instances (Windows; user fees not counted)
   FleetAlwaysOn   ×2             $146  stream.standard.medium Always-On fleet instances (Windows; user fees not counted)
+  FleetAlwaysOn   ×200 GB         $20  root volume storage above the included 200 GB (300 GB per instance)
+  FleetAlwaysOn   ×2 IPv4       $7.30  public IPv4 per instance (default internet access)
   ApiPortal       ×1             $125  documentation portal (includes 400 APIs)
   CoreInstance    ×1              $85  m5.large WorkSpaces Core managed instance (Linux or BYOL rate; license-included OSes cost more)
   CoreInstance    ×50 GB gp3    $4.00  EBS gp3 storage
   ImageBuilder    ×1              $73  stream.standard.medium image builder (runs from creation; Windows assumed)
-  FleetOnDemand   ×3              $55  stream.standard.medium On-Demand fleet instances, stopped until a user connects
-  EbFromTemplate  ×2              $30  t3.small on-demand (Linux), MinSize (root volumes not counted)
+  FleetLinux      ×1              $61  stream.standard.medium Always-On fleet instances (Amazon Linux; user fees not counted)
+  FleetOnDemand   ×3              $55  stream.standard.medium On-Demand fleet instances at the stopped-instance fee (until a user connects)
+  EbFromTemplate  ×2              $30  t3.small on-demand (Linux), MinSize (root volumes and public IPv4 not counted)
   EbFromTemplate  ×1              $16  Application Load Balancer
   LsInstanceWin   ×1              $43  4GB instance bundle (Windows)
-  EbDefault       ×1              $18  ≈ Classic Load Balancer
-  EbDefault       ×1              $15  t3.small on-demand (Linux), MinSize (root volumes not counted)
-  EbSingleWin     ×1              $29  t3.small on-demand (Windows), single instance (root volumes not counted)
+  EbDefault       ×1              $18  Classic Load Balancer (the LoadBalancerType default)
+  EbDefault       ×1              $15  t3.small on-demand (Linux), MinSize (root volumes and public IPv4 not counted)
+  EbSingleWin     ×1              $29  t3.small on-demand (Windows), single instance (root volumes and public IPv4 not counted)
   EbSingleWin     ×1            $3.65  Elastic IP of the single instance
   LsDb            ×1              $29  1GB high-availability database bundle
-  BillingGroup    ×3 accounts     $25  pro forma billing per account (first-500 rate)
   Envoy           ×1              $20  ELB for Envoy proxy (LCUs not counted)
+  Envoy           ×2 IPv4       $7.30  public IPv4 per subnet (internet-facing; more as the proxy scales)
+  BillingGroup    ×3 accounts     $25  pro forma billing per account (first-500 rate)
+  EnvoyInternal   ×1              $20  ELB for Envoy proxy (LCUs not counted)
   LsContainer     ×2 nodes        $20  micro container service nodes (billed while disabled too)
   LsLb            ×1              $18  load balancer
   Cloud9AlwaysOn  ×1              $15  t3.small instance (AutomaticStopTimeMinutes 0: never stops)
   Cloud9AlwaysOn  ×10 GB gp3    $0.80  EBS gp3 storage
-  EbWorker        ×1              $15  t3.small on-demand (Linux), MinSize (root volumes not counted)
+  EbWorker        ×1              $15  t3.small on-demand (Linux), MinSize (root volumes and public IPv4 not counted)
   LsInstance      ×1              $12  2GB instance bundle (Linux)
   CoreVolume      ×100 GB gp3   $8.00  EBS gp3 storage
   Partnership     ×1            $8.00  partnership
@@ -51,10 +56,10 @@ services                       $82040/mo
   PaymentKey      ×1            $1.00  active key
   Cloud9          ×10 GB gp3    $0.80  EBS gp3 storage
   ApiDiscovery    ×1            $0.00  discovery minimum waived: a documentation portal in this template covers 400 discovered APIs
-  FleetStopped    ×0            $0.00  created stopped (no CreationPolicy StartFleet); once started, its instances bill hourly
+  FleetStopped    ×0            $0.00  CloudFormation starts the fleet only with CreationPolicy StartFleet; once started, its instances bill hourly
 
 ≈ assumptions: 1 (in the total; set them to firm it up)
-  services  EbDefault  Classic Load Balancer, the API default for LoadBalancerType. Set it: add LoadBalancerType to the aws:elasticbeanstalk:environment options
+  services  FleetMulti  Windows: the image name doesn't say the OS. Set it: Metadata cfn-idle-cost: {os: linux} for an Amazon Linux image
 
 ? could not estimate: 16
   services  BillingGroupAuto  AutoAssociate adds accounts the template doesn't list
@@ -64,7 +69,7 @@ services                       $82040/mo
   services  DeadlineSmf  keeps 2 workers running; Deadline picks their instance type from InstanceCapabilities
   services  EbNoType  the instance type is not set (InstanceType or InstanceTypes); Elastic Beanstalk picks one by platform
   services  FleetCustom  ComputeType CUSTOM_INSTANCE_TYPE is not supported yet
-  services  FleetLinux  set Platform: the image name says Linux but not which
+  services  FleetNoType  FleetType is not set, and the API reference gives no default
   services  ImageBuilderLinux  Linux image builders are not supported yet
   services  LongCodeJp  no list price for a LONG_CODE number in JP
   services  LsBucketOdd  BundleId huge_9_0 is not known

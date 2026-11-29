@@ -534,14 +534,14 @@ var selectors = []selector{
 			return ""
 		},
 		liveFilter: byInstanceType},
-	// Fleet instances (Always-On hourly, keyed "<type>:<operatingSystem>") and the
-	// stopped-instance fee of On-Demand fleets.
-	{name: "appstreamfleet", service: "AmazonAppStream", families: []string{"Streaming Instance", "Stopped Instance"},
+	// Fleet instances (Always-On hourly, keyed "<type>:<operatingSystem>"), the
+	// stopped-instance fee of On-Demand fleets and root volume storage above 200 GB.
+	{name: "appstreamfleet", service: "AmazonAppStream", families: []string{"Streaming Instance", "Stopped Instance", "Storage"},
 		key: func(a map[string]string, u string) string {
 			if a["instanceFunction"] == "Fleet" && a["instanceType"] != "" {
 				return a["instanceType"] + ":" + a["operatingSystem"]
 			}
-			return keep(u, "StoppedInstance-fl")
+			return keep(u, "StoppedInstance-fl", "Storage-fl")
 		}},
 	// WorkSpaces Core managed instances, hourly, Linux on shared tenancy (EC2 included).
 	{name: "wsi", service: "AmazonWorkSpacesInstances", families: []string{"WorkSpaces Core"},

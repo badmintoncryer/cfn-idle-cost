@@ -23,7 +23,7 @@ var servicesPrices = &Prices{Source: "test prices", AsOf: "2026-10-20", Regions:
 		"apiportal|APIGateway-APIPortal-DiscoveryMinimum-Months": 40,
 		"elb|LoadBalancer-Envoy":                                 0.0275, "medialive|INACTIVE_CHANNEL": 0.01,
 		"appstreamfleet|stream.standard.medium:Windows": 0.1, "appstreamfleet|stream.standard.medium:Amazon Linux": 0.084,
-		"appstreamfleet|StoppedInstance-fl": 0.025, "ec2win|t3.small": 0.0392, "elb|Load Balancer": 0.025,
+		"appstreamfleet|StoppedInstance-fl": 0.025, "appstreamfleet|Storage-fl": 0.1, "ec2win|t3.small": 0.0392, "elb|Load Balancer": 0.025,
 		"elb|Load Balancer-Application": 0.0225, "vpc|PublicIPv4:InUseAddress": 0.005,
 	},
 }}

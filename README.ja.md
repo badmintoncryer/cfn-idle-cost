@@ -455,10 +455,10 @@ jobs:
 | `AWS::Lightsail::Bucket`、`Distribution` | `BundleId`のサイズ（`small_*`、`medium_*`、`large_*`）ごとの月額バンドル料金 |
 | `AWS::Lightsail::Instance` | `BundleId`のバンドル（`nano`〜`4xlarge`、Windows、IPv6のみ）の時間料金。コンピューティング最適化とメモリ最適化のバンドルは見積もらない |
 | `AWS::Lightsail::Database` | `RelationalDatabaseBundleId`のバンドル（`micro`〜`large`、高可用性の`_ha`）の時間料金。ストレージはバンドルに含まれる |
-| `AWS::ElasticLoadBalancingProxy::Proxy` | ELB for Envoyのプロキシの時間料金（LCUは数えない）。`CertificateAssociation`は$0 |
+| `AWS::ElasticLoadBalancingProxy::Proxy` | ELB for Envoyのプロキシの時間料金。IPv4がinternet-facingなら、サブネットごとのパブリックIPv4アドレスも数える（LCUと、スケールして増えるアドレスは数えない）。`CertificateAssociation`は$0 |
 | `AWS::MediaLive::Channel` | アイドル状態のチャネルの時間料金（作成時はアイドル状態。動いているチャネルは代わりに入力と出力ごとに課金される） |
-| `AWS::AppStream::Fleet` | `CreationPolicy`に`StartFleet: true`があるとき、Always-Onのインスタンスの時間料金（`Platform`で決める。未設定でイメージ名がLinuxと言っていなければWindows）、またはOn-Demandのインスタンスの停止中の料金 × `DesiredInstances`（または`DesiredSessions` ÷ `MaxSessionsPerInstance`）。`StartFleet`がなければ停止した状態で作られるので$0。Elasticのフリートはアイドル時$0。ユーザーごとの料金は数えない |
-| `AWS::ElasticBeanstalk::Environment` | インスタンスの時間料金 × `MinSize`（`SingleInstance`なら1）。LinuxかWindowsかはプラットフォームから決める。加えてロードバランサー（`LoadBalancerType`。未設定ならClassicとして仮定扱い）、またはシングルインスタンスのElastic IP。オプションは環境と、同じテンプレートの`ConfigurationTemplate`から読む。`InstanceType`か`InstanceTypes`が必要。ルートボリュームとスポットは数えない |
+| `AWS::AppStream::Fleet` | `CreationPolicy`に`StartFleet: true`があるとき（なければCloudFormationはフリートを開始しないので$0）、Always-Onのインスタンスの時間料金、またはOn-Demandのインスタンスの停止中の料金 × `DesiredInstances`（または`DesiredSessions` ÷ `MaxSessionsPerInstance`）。加えて、含まれる200 GBを超えるルートボリュームのストレージと、`EnableDefaultInternetAccess`のAlways-OnインスタンスのパブリックIPv4アドレス。OSはイメージ名から決める（AWSのベースイメージは名前にOSが入る）。それ以外のイメージはWindowsとして仮定扱いにする。Elasticのフリートはアイドル時$0。`FleetType`が必要。ユーザーごとの料金は数えない |
+| `AWS::ElasticBeanstalk::Environment` | インスタンスの時間料金 × `MinSize`（`SingleInstance`なら1）。LinuxかWindowsかはプラットフォームから決める。加えて`LoadBalancerType`のロードバランサー（既定はClassic。共有ロードバランサーとワーカー環境はなし）、またはシングルインスタンスのElastic IP。オプションは環境と、同じテンプレートの`ConfigurationTemplate`から読む。`InstanceTypes`の先頭が`InstanceType`より優先され、どちらかが必要。ルートボリューム、それ以外のパブリックIPv4アドレス、スポットは数えない |
 
 使った分だけかかる費用は、意図して対象から外しています。S3、Lambda、AuroraのストレージとI/O、CloudWatch Logs、データ転送、リクエスト料金がこれに当たります。
 
