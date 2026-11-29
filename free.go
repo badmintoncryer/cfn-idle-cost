@@ -291,6 +291,7 @@ var free = []string{
 	"AWS::ElastiCache::SubnetGroup", "AWS::ElastiCache::User", "AWS::ElastiCache::UserGroup",
 	"AWS::ElasticBeanstalk::Application", "AWS::ElasticBeanstalk::ApplicationVersion",
 	"AWS::ElasticBeanstalk::ConfigurationTemplate",
+	"AWS::ElasticLoadBalancingProxy::CertificateAssociation",
 	"AWS::ElasticLoadBalancingV2::Listener", "AWS::ElasticLoadBalancingV2::ListenerCertificate",
 	"AWS::ElasticLoadBalancingV2::ListenerRule", "AWS::ElasticLoadBalancingV2::TargetGroup",
 	"AWS::ElasticLoadBalancingV2::TrustStore", "AWS::ElasticLoadBalancingV2::TrustStoreRevocation",

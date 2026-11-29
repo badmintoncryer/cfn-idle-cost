@@ -108,3 +108,100 @@ Resources:
   RcsAgent: { Type: AWS::SMSVOICE::RcsAgent, Properties: {} }
   # Sized by the data: listed as not counted.
   DocDbSnapshot: { Type: AWS::DocDBElastic::ClusterSnapshot, Properties: { ClusterArn: arn, SnapshotName: s } }
+  # ELB for Envoy and MediaLive channels (created idle).
+  Envoy:
+    Type: AWS::ElasticLoadBalancingProxy::Proxy
+    Properties:
+      Name: p
+      Type: envoy
+      ProxyVersion: "1.0"
+      RoleArn: arn
+      IpAddressingConfiguration: { Ipv4Addressability: internet-facing, Ipv6Addressability: "off" }
+      Subnets: [s1, s2]
+      SecurityGroups: [sg]
+  EnvoyInternal:
+    Type: AWS::ElasticLoadBalancingProxy::Proxy
+    Properties:
+      Name: i
+      Type: envoy
+      ProxyVersion: "1.0"
+      RoleArn: arn
+      IpAddressingConfiguration: { Ipv4Addressability: internal, Ipv6Addressability: "off" }
+      Subnets: [s1, s2]
+      SecurityGroups: [sg]
+  EnvoyCert: { Type: AWS::ElasticLoadBalancingProxy::CertificateAssociation, Properties: { ProxyArn: arn, CertificateArn: arn } }
+  Channel: { Type: AWS::MediaLive::Channel, Properties: { Name: c, ChannelClass: SINGLE_PIPELINE } }
+  # AppStream fleets bill only once started (CreationPolicy StartFleet). The OS
+  # comes from the image name (Platform is for Elastic fleets only).
+  FleetAlwaysOn:
+    Type: AWS::AppStream::Fleet
+    CreationPolicy: { StartFleet: true }
+    Properties:
+      Name: a
+      FleetType: ALWAYS_ON
+      InstanceType: stream.standard.medium
+      ImageName: AppStream-WinServer2022-01-01-2026
+      EnableDefaultInternetAccess: true
+      RootVolumeConfig: { VolumeSizeInGb: 300 }
+      ComputeCapacity: { DesiredInstances: 2 }
+  FleetMulti:
+    Type: AWS::AppStream::Fleet
+    CreationPolicy: { StartFleet: true }
+    Properties: { Name: m, FleetType: ALWAYS_ON, InstanceType: stream.standard.medium, ImageName: MyApps, MaxSessionsPerInstance: 4, ComputeCapacity: { DesiredSessions: 10 } }
+  FleetLinux:
+    Type: AWS::AppStream::Fleet
+    CreationPolicy: { StartFleet: true }
+    Properties: { Name: l, FleetType: ALWAYS_ON, InstanceType: stream.standard.medium, ImageName: AppStream-AmazonLinux2-01-01-2026, ComputeCapacity: { DesiredInstances: 1 } }
+  FleetOnDemand:
+    Type: AWS::AppStream::Fleet
+    CreationPolicy: { StartFleet: true }
+    Properties: { Name: o, FleetType: ON_DEMAND, InstanceType: stream.standard.medium, ImageName: MyApps, ComputeCapacity: { DesiredInstances: 3 } }
+  FleetNoType:
+    Type: AWS::AppStream::Fleet
+    CreationPolicy: { StartFleet: true }
+    Properties: { Name: n, InstanceType: stream.standard.medium, ImageName: MyApps, ComputeCapacity: { DesiredInstances: 1 } }
+  FleetStopped:
+    Type: AWS::AppStream::Fleet
+    Properties: { Name: s, FleetType: ALWAYS_ON, InstanceType: stream.standard.medium, ComputeCapacity: { DesiredInstances: 2 } }
+  FleetElastic:
+    Type: AWS::AppStream::Fleet
+    CreationPolicy: { StartFleet: true }
+    Properties: { Name: e, FleetType: ELASTIC, InstanceType: stream.standard.medium, Platform: AMAZON_LINUX2, MaxConcurrentSessions: 5 }
+  # Elastic Beanstalk environments: minimum instances and the load balancer.
+  EbDefault:
+    Type: AWS::ElasticBeanstalk::Environment
+    Properties:
+      ApplicationName: app
+      SolutionStackName: 64bit Amazon Linux 2023 v6.6.0 running Node.js 22
+      OptionSettings: [{ Namespace: "aws:autoscaling:launchconfiguration", OptionName: InstanceType, Value: t3.small }]
+  EbTemplate:
+    Type: AWS::ElasticBeanstalk::ConfigurationTemplate
+    Properties:
+      ApplicationName: app
+      SolutionStackName: 64bit Amazon Linux 2023 v6.6.0 running Node.js 22
+      OptionSettings:
+        - { Namespace: "aws:ec2:instances", OptionName: InstanceTypes, Value: "t3.small, t3.medium" }
+        - { Namespace: "aws:autoscaling:launchconfiguration", OptionName: InstanceType, Value: m5.large }
+        - { Namespace: "aws:autoscaling:asg", OptionName: MinSize, Value: "2" }
+        - { Namespace: "aws:elasticbeanstalk:environment", OptionName: LoadBalancerType, Value: application }
+  EbFromTemplate:
+    Type: AWS::ElasticBeanstalk::Environment
+    Properties: { ApplicationName: app, TemplateName: { Ref: EbTemplate } }
+  EbSingleWin:
+    Type: AWS::ElasticBeanstalk::Environment
+    Properties:
+      ApplicationName: app
+      SolutionStackName: 64bit Windows Server 2022 v2.17.0 running IIS 10.0
+      OptionSettings:
+        - { Namespace: "aws:elasticbeanstalk:environment", OptionName: EnvironmentType, Value: SingleInstance }
+        - { Namespace: "aws:autoscaling:launchconfiguration", OptionName: InstanceType, Value: t3.small }
+  EbWorker:
+    Type: AWS::ElasticBeanstalk::Environment
+    Properties:
+      ApplicationName: app
+      SolutionStackName: 64bit Amazon Linux 2023 v4.4.0 running Python 3.12
+      Tier: { Name: Worker, Type: SQS/HTTP }
+      OptionSettings: [{ Namespace: "aws:autoscaling:launchconfiguration", OptionName: InstanceType, Value: t3.small }]
+  EbNoType:
+    Type: AWS::ElasticBeanstalk::Environment
+    Properties: { ApplicationName: app, SolutionStackName: 64bit Amazon Linux 2023 v6.6.0 running Node.js 22 }

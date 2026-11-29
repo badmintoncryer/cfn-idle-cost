@@ -504,6 +504,10 @@ and provisioned storage billed whether you use it or not.
 | `AWS::Lightsail::Bucket`, `Distribution` | monthly bundle by the size in `BundleId` (`small_*`, `medium_*`, `large_*`) |
 | `AWS::Lightsail::Instance` | hourly bundle named by `BundleId` (`nano` to `4xlarge`, Windows, IPv6-only). Compute- and memory-optimized bundles are not estimated |
 | `AWS::Lightsail::Database` | hourly bundle named by `RelationalDatabaseBundleId` (`micro` to `large`, high-availability `_ha`); storage is part of the bundle |
+| `AWS::ElasticLoadBalancingProxy::Proxy` | ELB for Envoy proxy hourly, plus a public IPv4 address per subnet when IPv4 is internet-facing (LCUs, and addresses added as the proxy scales, not counted). `CertificateAssociation`: $0 |
+| `AWS::MediaLive::Channel` | idle channel hourly (it is created idle; a running channel bills per input and output instead) |
+| `AWS::AppStream::Fleet` | with `CreationPolicy` `StartFleet: true` (CloudFormation doesn't start the fleet otherwise: $0): Always-On instances hourly, or the stopped-instance fee of On-Demand instances, × `DesiredInstances` (or `DesiredSessions` ÷ `MaxSessionsPerInstance`), plus root volume storage above the included 200 GB and, for Always-On instances with `EnableDefaultInternetAccess`, a public IPv4 address each. The OS comes from the image name (AWS base images name it); other images are priced as Windows, as an assumption. Elastic fleets: $0 idle. Needs `FleetType`. Per-user fees not counted |
+| `AWS::ElasticBeanstalk::Environment` | instance hourly × `MinSize` (1 for `SingleInstance`), Linux or Windows from the platform, plus the load balancer by `LoadBalancerType` (Classic by default; none for a shared load balancer or a worker environment) or the single instance's Elastic IP. Options are read from the environment and a `ConfigurationTemplate` in the same template; the first of `InstanceTypes` wins over `InstanceType`, and one of them is needed. Root volumes, other public IPv4 addresses and Spot are not counted |
 
 Usage-only charges are left out on purpose: S3, Lambda, Aurora storage and
 I/O, CloudWatch Logs, data transfer, requests.
@@ -520,9 +524,8 @@ The main types under `! not counted yet`, and why:
 
 | Why | Main types |
 |---|---|
-| No rule yet | WorkSpaces, AppStream 2.0 fleets, Elastic Beanstalk environments, MediaLive channels |
 | Priced by how the whole account is used | GuardDuty, Security Hub, Config recorders, Shield Advanced, Macie, DevOps Guru, Audit Manager, Inspector CIS and code scans, CodeGuru Reviewer, CloudWatch OTel enrichment, CloudWatch Logs integrations |
-| Priced by resources or counts outside the template | ECS gateways, EC2 application status checks, Network Flow Monitor, Network Security Manager, network performance metrics, IoT TwinMaker entities, Bedrock imported models, CloudFront distribution tenants, Route 53 Resolver on Outposts, Service Catalog products, Launch Wizard, WorkSpaces Pools, SageMaker Partner AI Apps, Elastic Disaster Recovery plan executions, Inspector multi-cloud connectors, AppFabric, Fraud Detector, IoT SiteWise Edge gateways, Spot Instance requests |
+| Priced by resources or counts outside the template | WorkSpaces (the bundle ID doesn't say the hardware, OS or volumes), ECS gateways, EC2 application status checks, Network Flow Monitor, Network Security Manager, network performance metrics, IoT TwinMaker entities, Bedrock imported models, CloudFront distribution tenants, Route 53 Resolver on Outposts, Service Catalog products, Launch Wizard, WorkSpaces Pools, SageMaker Partner AI Apps, Elastic Disaster Recovery plan executions, Inspector multi-cloud connectors, AppFabric, Fraud Detector, IoT SiteWise Edge gateways, Spot Instance requests |
 | Priced by the data stored | snapshots and backups of EBS, Lightsail, DocumentDB elastic clusters, Redshift Serverless, Timestream for InfluxDB and Managed Service for Apache Flink, HealthOmics read sets, Storage Gateway, Lambda MicroVM images |
 | Created stopped, billed once started | MediaConnect flows and router I/O, MediaTailor channels, AppStream app block builders |
 | Charged once at creation | Image Builder images, Security Agent pentest jobs, DataSync task executions |

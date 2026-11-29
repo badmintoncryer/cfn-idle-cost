@@ -1585,10 +1585,9 @@ func (e *est) fargateShare(cps []any, n float64) (float64, string) {
 // notCounted are types that may cost money with zero traffic but have no rule yet.
 // They are listed in the report instead of being skipped silently.
 var notCounted = []string{
-	"AWS::WorkSpaces::Workspace", "AWS::AppStream::Fleet",
-	"AWS::ElasticBeanstalk::Environment",
-	"AWS::MediaLive::Channel", "AWS::Shield::Protection",
-	"AWS::Connect::PhoneNumber", // not in the Price List
+	"AWS::Shield::Protection",
+	"AWS::WorkSpaces::Workspace", // the bundle ID doesn't say the hardware, OS or volumes the price depends on
+	"AWS::Connect::PhoneNumber",  // not in the Price List
 	"AWS::Bedrock::ImportedModel", "AWS::CloudFront::DistributionTenant",
 	"AWS::Route53Resolver::OutpostResolver", // priced per model copy, plan or Outpost
 	"AWS::CloudWatch::OTelEnrichment", "AWS::GuardDuty::Detector", "AWS::SecurityHub::Hub", "AWS::SecurityHub::HubV2",

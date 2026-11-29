@@ -456,6 +456,10 @@ jobs:
 | `AWS::Lightsail::Bucket`、`Distribution` | `BundleId`のサイズ（`small_*`、`medium_*`、`large_*`）ごとの月額バンドル料金 |
 | `AWS::Lightsail::Instance` | `BundleId`のバンドル（`nano`〜`4xlarge`、Windows、IPv6のみ）の時間料金。コンピューティング最適化とメモリ最適化のバンドルは見積もらない |
 | `AWS::Lightsail::Database` | `RelationalDatabaseBundleId`のバンドル（`micro`〜`large`、高可用性の`_ha`）の時間料金。ストレージはバンドルに含まれる |
+| `AWS::ElasticLoadBalancingProxy::Proxy` | ELB for Envoyのプロキシの時間料金。IPv4がinternet-facingなら、サブネットごとのパブリックIPv4アドレスも数える（LCUと、スケールして増えるアドレスは数えない）。`CertificateAssociation`は$0 |
+| `AWS::MediaLive::Channel` | アイドル状態のチャネルの時間料金（作成時はアイドル状態。動いているチャネルは代わりに入力と出力ごとに課金される） |
+| `AWS::AppStream::Fleet` | `CreationPolicy`に`StartFleet: true`があるとき（なければCloudFormationはフリートを開始しないので$0）、Always-Onのインスタンスの時間料金、またはOn-Demandのインスタンスの停止中の料金 × `DesiredInstances`（または`DesiredSessions` ÷ `MaxSessionsPerInstance`）。加えて、含まれる200 GBを超えるルートボリュームのストレージと、`EnableDefaultInternetAccess`のAlways-OnインスタンスのパブリックIPv4アドレス。OSはイメージ名から決める（AWSのベースイメージは名前にOSが入る）。それ以外のイメージはWindowsとして仮定扱いにする。Elasticのフリートはアイドル時$0。`FleetType`が必要。ユーザーごとの料金は数えない |
+| `AWS::ElasticBeanstalk::Environment` | インスタンスの時間料金 × `MinSize`（`SingleInstance`なら1）。LinuxかWindowsかはプラットフォームから決める。加えて`LoadBalancerType`のロードバランサー（既定はClassic。共有ロードバランサーとワーカー環境はなし）、またはシングルインスタンスのElastic IP。オプションは環境と、同じテンプレートの`ConfigurationTemplate`から読む。`InstanceTypes`の先頭が`InstanceType`より優先され、どちらかが必要。ルートボリューム、それ以外のパブリックIPv4アドレス、スポットは数えない |
 
 使った分だけかかる費用は、意図して対象から外しています。S3、Lambda、AuroraのストレージとI/O、CloudWatch Logs、データ転送、リクエスト料金がこれに当たります。
 
@@ -471,9 +475,8 @@ jobs:
 
 | 理由 | 主なタイプ |
 |---|---|
-| ルールがまだない | WorkSpaces、AppStream 2.0のフリート、Elastic Beanstalkの環境、MediaLiveのチャネル |
 | アカウント全体の使い方で決まる | GuardDuty、Security Hub、Configのレコーダー、Shield Advanced、Macie、DevOps Guru、Audit Manager、InspectorのCISスキャンとコードスキャン、CodeGuru Reviewer、CloudWatchのOTelエンリッチメント、CloudWatch Logsのインテグレーション |
-| テンプレートの外にあるリソースや件数で決まる | ECSのゲートウェイ、EC2のアプリケーションステータスチェック、Network Flow Monitor、Network Security Manager、ネットワークパフォーマンスのメトリクス、IoT TwinMakerのエンティティ、Bedrockにインポートしたモデル、CloudFrontのディストリビューションテナント、OutpostsのRoute 53 Resolver、Service Catalogの製品、Launch Wizard、WorkSpaces Pools、SageMakerのパートナーAIアプリ、Elastic Disaster Recoveryの復旧計画の実行、Inspectorのマルチクラウドコネクタ、AppFabric、Fraud Detector、IoT SiteWise Edgeのゲートウェイ、スポットインスタンスのリクエスト |
+| テンプレートの外にあるリソースや件数で決まる | WorkSpaces（バンドルIDからはハードウェア、OS、ボリュームがわからない）、ECSのゲートウェイ、EC2のアプリケーションステータスチェック、Network Flow Monitor、Network Security Manager、ネットワークパフォーマンスのメトリクス、IoT TwinMakerのエンティティ、Bedrockにインポートしたモデル、CloudFrontのディストリビューションテナント、OutpostsのRoute 53 Resolver、Service Catalogの製品、Launch Wizard、WorkSpaces Pools、SageMakerのパートナーAIアプリ、Elastic Disaster Recoveryの復旧計画の実行、Inspectorのマルチクラウドコネクタ、AppFabric、Fraud Detector、IoT SiteWise Edgeのゲートウェイ、スポットインスタンスのリクエスト |
 | 保存するデータの量で決まる | EBS、Lightsail、DocumentDB Elastic、Redshift Serverless、Timestream for InfluxDB、Managed Service for Apache Flinkのスナップショットとバックアップ、HealthOmicsのリードセット、Storage Gateway、LambdaのMicroVMイメージ |
 | 停止した状態で作られ、開始すると課金される | MediaConnectのフローとルーターの入出力、MediaTailorのチャネル、AppStreamのアプリブロックビルダー |
 | 作るときに一度だけ課金される | Image Builderのイメージ、Security Agentのペネトレーションテスト、DataSyncのタスクの実行 |

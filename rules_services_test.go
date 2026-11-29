@@ -21,13 +21,18 @@ var servicesPrices = &Prices{Source: "test prices", AsOf: "2026-10-20", Regions:
 		"lightsail|BundleUsage:2GB":      0.01612, "lightsail|BundleUsage:4GB_win": 0.05913, "lightsail|BundleUsage:0.5GB_IPv6": 0.0047,
 		"lightsail|DatabaseUsage:1GB_ha": 0.04032, "apiportal|APIGateway-APIPortal-DocumentationPortal-Months": 125,
 		"apiportal|APIGateway-APIPortal-DiscoveryMinimum-Months": 40,
+		"elb|LoadBalancer-Envoy":                                 0.0275, "medialive|INACTIVE_CHANNEL": 0.01,
+		"appstreamfleet|stream.standard.medium:Windows": 0.1, "appstreamfleet|stream.standard.medium:Amazon Linux": 0.084,
+		"appstreamfleet|StoppedInstance-fl": 0.025, "appstreamfleet|Storage-fl": 0.1, "ec2win|t3.small": 0.0392, "elb|Load Balancer": 0.025,
+		"elb|Load Balancer-Application": 0.0225, "vpc|PublicIPv4:InUseAddress": 0.005,
 	},
 }}
 
 // CodeBuild reserved fleets, AppStream image builders, WorkSpaces Core, Cloud9,
 // Deadline, PCS, EVS, Mainframe Modernization, MediaLive idle charges, Incident
 // Manager, Payment Cryptography, B2B Data Interchange, Billing Conductor,
-// CloudFront flat-rate plans, End User Messaging and Lightsail.
+// CloudFront flat-rate plans, End User Messaging, Lightsail, ELB for Envoy,
+// MediaLive channels, AppStream fleets and Elastic Beanstalk environments.
 func TestServicesRules(t *testing.T) {
 	stacks, err := LoadInputs([]string{"testdata/services.yaml"})
 	if err != nil {

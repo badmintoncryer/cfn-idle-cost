@@ -40,6 +40,9 @@ type Resource struct {
 	Condition  string
 	Properties map[string]any
 	Metadata   map[string]any
+	// CreationPolicy is kept for the settings that change what bills after
+	// creation (AppStream's StartFleet).
+	CreationPolicy map[string]any
 }
 
 // ParseTemplate parses JSON or YAML. YAML short-form intrinsics (!Ref, !GetAtt …)
@@ -63,7 +66,7 @@ func ParseTemplate(path string, raw []byte) (*Stack, error) {
 		rm := asMap(r)
 		t, _ := rm["Type"].(string)
 		c, _ := rm["Condition"].(string)
-		s.Resources[id] = Resource{Type: t, Condition: c, Properties: asMap(rm["Properties"]), Metadata: asMap(rm["Metadata"])}
+		s.Resources[id] = Resource{Type: t, Condition: c, Properties: asMap(rm["Properties"]), Metadata: asMap(rm["Metadata"]), CreationPolicy: asMap(rm["CreationPolicy"])}
 	}
 	s.Outputs, s.Exports = map[string]string{}, map[string]string{}
 	for name, o := range asMap(doc["Outputs"]) {
