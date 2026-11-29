@@ -153,6 +153,41 @@ func init() {
 		}
 		e.hourly(e.mustNum(p, "Scale"), "nodes", "lightsail|ContainerSvcUsage:"+u, power+" container service nodes (billed while disabled too)")
 	}
+	// ponytail: instance bundle IDs (nano_3_0, small_win_3_0, micro_ipv6_3_0, ...)
+	// come from GetBundles; the compute- and memory-optimized bundles and an
+	// unknown size are unresolved.
+	rules["AWS::Lightsail::Instance"] = func(e *est, p map[string]any) {
+		id := e.mustStr(p, "BundleId")
+		parts := strings.Split(id, "_")
+		gb, ok := map[string]string{"nano": "0.5GB", "micro": "1GB", "small": "2GB", "medium": "4GB", "large": "8GB",
+			"xlarge": "16GB", "2xlarge": "32GB", "4xlarge": "64GB"}[parts[0]]
+		if !ok {
+			panic(unresolved("BundleId " + id + " is not known"))
+		}
+		u, what := gb, "Linux"
+		if in("win", parts...) {
+			u, what = u+"_win", "Windows"
+		}
+		if in("ipv6", parts...) {
+			u, what = u+"_IPv6", what+", IPv6 only"
+		}
+		e.hourly(1, "", "lightsail|BundleUsage:"+u, fmt.Sprintf("%s instance bundle (%s)", gb, what))
+	}
+	// Database bundle IDs (micro_2_0, small_ha_2_0, ...) come from
+	// GetRelationalDatabaseBundles; the bundle includes the storage.
+	rules["AWS::Lightsail::Database"] = func(e *est, p map[string]any) {
+		id := e.mustStr(p, "RelationalDatabaseBundleId")
+		parts := strings.Split(id, "_")
+		gb, ok := map[string]string{"micro": "1GB", "small": "2GB", "medium": "4GB", "large": "8GB"}[parts[0]]
+		if !ok {
+			panic(unresolved("RelationalDatabaseBundleId " + id + " is not known"))
+		}
+		u, what := gb, "database bundle"
+		if in("ha", parts...) {
+			u, what = u+"_ha", "high-availability database bundle"
+		}
+		e.hourly(1, "", "lightsail|DatabaseUsage:"+u, gb+" "+what)
+	}
 	// ponytail: bundle IDs (small_1_0, ...) come from GetBucketBundles and
 	// GetDistributionBundles, not the docs; an unknown size is unresolved.
 	rules["AWS::Lightsail::Bucket"] = func(e *est, p map[string]any) {

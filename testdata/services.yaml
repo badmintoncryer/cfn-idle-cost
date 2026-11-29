@@ -92,6 +92,13 @@ Resources:
   LsCdn:
     Type: AWS::Lightsail::Distribution
     Properties: { DistributionName: d, BundleId: small_1_0, DefaultCacheBehavior: { Behavior: cache }, Origin: { Name: lb, RegionName: us-east-1 } }
+  LsInstance: { Type: AWS::Lightsail::Instance, Properties: { InstanceName: web, BlueprintId: ubuntu_22_04, BundleId: small_3_0 } }
+  LsInstanceWin: { Type: AWS::Lightsail::Instance, Properties: { InstanceName: win, BlueprintId: windows_server_2022, BundleId: medium_win_3_0 } }
+  LsInstanceV6: { Type: AWS::Lightsail::Instance, Properties: { InstanceName: v6, BlueprintId: ubuntu_22_04, BundleId: nano_ipv6_3_0 } }
+  LsInstanceOdd: { Type: AWS::Lightsail::Instance, Properties: { InstanceName: c, BlueprintId: ubuntu_22_04, BundleId: c_large_1_0 } }
+  LsDb:
+    Type: AWS::Lightsail::Database
+    Properties: { RelationalDatabaseName: db, RelationalDatabaseBlueprintId: mysql_8_0, RelationalDatabaseBundleId: micro_ha_2_0, MasterDatabaseName: app, MasterUsername: admin }
   LsSnapshot: { Type: AWS::Lightsail::DiskSnapshot, Properties: { DiskSnapshotName: s, DiskName: d } }
   Flow: { Type: AWS::MediaConnect::Flow, Properties: { Name: f, Source: { Name: s } } }
   # API Portal: a documentation portal waives the discovery minimum.
