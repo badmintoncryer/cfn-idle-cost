@@ -534,6 +534,15 @@ var selectors = []selector{
 			return ""
 		},
 		liveFilter: byInstanceType},
+	// Fleet instances (Always-On hourly, keyed "<type>:<operatingSystem>") and the
+	// stopped-instance fee of On-Demand fleets.
+	{name: "appstreamfleet", service: "AmazonAppStream", families: []string{"Streaming Instance", "Stopped Instance"},
+		key: func(a map[string]string, u string) string {
+			if a["instanceFunction"] == "Fleet" && a["instanceType"] != "" {
+				return a["instanceType"] + ":" + a["operatingSystem"]
+			}
+			return keep(u, "StoppedInstance-fl")
+		}},
 	// WorkSpaces Core managed instances, hourly, Linux on shared tenancy (EC2 included).
 	{name: "wsi", service: "AmazonWorkSpacesInstances", families: []string{"WorkSpaces Core"},
 		filters: map[string]string{"operation": "RunInstances", "billingoption": "Hourly", "tenancy": "Shared"},
@@ -563,7 +572,7 @@ var selectors = []selector{
 	// Idle charges; usagetypes carry two prefixes (EML2-USE1-IN-IDLE), so key by operation.
 	{name: "medialive", service: "AWSElementalMediaLive",
 		key: func(a map[string]string, u string) string {
-			return keep(a["operation"], "INACTIVE_INPUT", "INACTIVE_MULTIPLEX")
+			return keep(a["operation"], "INACTIVE_INPUT", "INACTIVE_MULTIPLEX", "INACTIVE_CHANNEL")
 		}},
 	{name: "paycrypto", service: "PaymentCryptography", families: []string{"Encryption Key"},
 		key: func(a map[string]string, u string) string { return keep(u, "ActiveKeys") }},

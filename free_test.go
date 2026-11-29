@@ -85,6 +85,7 @@ var costsIdle = []string{
 	"AWS::AppFabric::Ingestion", "AWS::EC2::TransitGatewayAttachmentNatConfiguration",
 	"AWS::Route53GlobalResolver::CoreNetworkEndpoint", "AWS::OSIS::PipelineEndpoint", "AWS::NetworkManager::ContextStore",
 	"AWS::MediaConnect::SourceEndpoint", "AWS::MediaConnect::DestinationEndpoint", "AWS::SecurityAgent::PrivateConnection",
+	"AWS::ElasticLoadBalancingProxy::Proxy",
 }
 
 func TestFreeIsExplicit(t *testing.T) {
