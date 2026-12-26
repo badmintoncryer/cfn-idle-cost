@@ -663,6 +663,26 @@ or in any client's MCP configuration:
 The server runs in the client's working directory, so `inputs` defaults to its `./cdk.out`.
 It needs no AWS credentials.
 
+## How it compares to Infracost
+
+[Infracost](https://www.infracost.io) estimates the cost of Terraform, CloudFormation, CDK and more, including usage-based charges, on AWS, Azure and Google Cloud. cfn-idle-cost answers one narrower question: what a CDK app or CloudFormation template costs a month with zero traffic.
+
+It is not a replacement for Infracost, and it is not compatible with it: the commands, config files, usage files and JSON output are different.
+
+| | cfn-idle-cost | Infracost CLI |
+|---|---|---|
+| Estimates | charges that run with zero traffic | fixed and usage-based charges |
+| Input | `cdk.out`, CloudFormation templates | Terraform, Terragrunt, CloudFormation and more. For CDK, run `cdk synth` and scan `cdk.out` |
+| Clouds | AWS | AWS, Azure, Google Cloud |
+| Login | none | needed by default (signing up is free) |
+| Prices | bundled in the package, refreshed weekly; works offline | looked up in Infracost's pricing API |
+| Runs | no quota: it runs on your machine or CI runner | [free CI/CD plan](https://www.infracost.io/pricing/): 1,000 runs a month |
+| Failing a pull request that costs too much | `--max-increase` (`max-increase` in the GitHub Action) | Cost Guardrails (Cloud plan), or your own check on the diff JSON |
+
+Use Infracost when you want traffic in the estimate, other clouds, or policy checks across an organization. Use cfn-idle-cost when you want the monthly floor of a CDK app, or want to check how it grows on every push to a pull request. Both can read the same `cdk.out`, so they work side by side.
+
+Checked in December 2026 against Infracost's public docs and CLI source. If something is out of date, please open an issue.
+
 ## Install
 
 ```sh

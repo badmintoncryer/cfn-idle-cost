@@ -532,6 +532,26 @@ claude mcp add idle-cost -- npx -y cfn-idle-cost mcp
 
 サーバーはクライアントの作業ディレクトリで動くので、`inputs`の既定はそこの`./cdk.out`です。AWSの認証情報は要りません。
 
+## Infracostとの違い
+
+[Infracost](https://www.infracost.io)は、Terraform、CloudFormation、CDKなどの費用を、使った分の料金も含めて見積もるツールです。AWSのほか、AzureとGoogle Cloudにも対応しています。cfn-idle-costが答えるのは、もっと狭い1つの問いです。CDKアプリやCloudFormationテンプレートが、アクセスゼロでも毎月いくらかかるか、だけを見ます。
+
+Infracostの置き換えではなく、互換性もありません。コマンド、設定ファイル、使用量ファイル、JSON出力はそれぞれ別のものです。
+
+| | cfn-idle-cost | Infracost CLI |
+|---|---|---|
+| 見積もるもの | アクセスゼロでもかかる費用 | 固定の費用と、使った分の費用 |
+| 入力 | `cdk.out`、CloudFormationテンプレート | Terraform、Terragrunt、CloudFormationなど。CDKは`cdk synth`してから`cdk.out`を渡す |
+| クラウド | AWS | AWS、Azure、Google Cloud |
+| ログイン | 不要 | 既定では必要（無料で登録できる） |
+| 価格 | パッケージに同梱（毎週更新）。オフラインで動く | InfracostのPricing APIに問い合わせる |
+| 実行回数 | 枠なし。手元やCIのランナーで計算する | [無料のCI/CDプラン](https://www.infracost.io/pricing/)は月1,000回まで |
+| 増えすぎたPRを止める | `--max-increase`（GitHub Actionでは`max-increase`） | Cost Guardrails（Cloudプラン）。差分のJSONを自分で判定する方法もある |
+
+使った分も含めた見積もり、AWS以外のクラウド、組織のポリシーの確認が要るならInfracostが向いています。CDKアプリの最低限の月額を手早く知りたいときや、PRにコミットを積むたびに増え方を確かめたいときは、cfn-idle-costを使ってください。どちらも同じ`cdk.out`を読めるので、並べて使えます。
+
+2026年12月に、Infracostの公開資料とCLIのソースで確認した内容です。古くなっていたらissueで教えてください。
+
 ## インストール
 
 ```sh
