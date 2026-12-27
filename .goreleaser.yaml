@@ -12,3 +12,6 @@ archives:
       - { goos: windows, formats: [zip] }
 checksum:
   name_template: checksums.txt
+release:
+  draft: true # release.yml publishes it at the end
+  replace_existing_draft: true
