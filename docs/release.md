@@ -5,7 +5,10 @@ workflow, which starts `release.yml` with `workflow_dispatch` so that npm sees
 `release.yml` as the publisher). They publish GitHub Release binaries with goreleaser and the npm
 packages with trusted publishing (OIDC). There are no long-lived tokens or repo
 secrets. The last step moves the major tag (`v1`) to the release, so
-`uses: badmintoncryer/cfn-idle-cost@v1` in a workflow picks it up.
+`uses: badmintoncryer/cfn-idle-cost@v1` in a workflow picks it up, and publishes the GitHub
+Release, which is a draft until then. With release immutability turned on in the repository settings,
+a published release keeps its tag and files for good. If a run fails halfway, re-run it.
+To fix a published release, cut a new version.
 
 ## One-time setup (npm)
 

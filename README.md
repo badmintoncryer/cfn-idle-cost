@@ -695,6 +695,14 @@ the library (`import { IdleCost } from 'cdk-idle-cost'`). The npm packages cover
 Linux and macOS (x64 and arm64); on Windows, use `go install` or the binary from
 the GitHub Release.
 
+To check that a binary from Releases was built by this repository (releases after v1.10.4):
+
+```sh
+gh attestation verify <file> --repo badmintoncryer/cfn-idle-cost
+```
+
+The npm packages carry provenance too; `npm audit signatures` checks it.
+
 ## License
 
 Apache-2.0

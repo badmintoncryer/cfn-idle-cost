@@ -561,6 +561,14 @@ go install github.com/badmintoncryer/cfn-idle-cost@latest
 
 `cdk-idle-cost`は、同じツールの別名です。コマンドもライブラリ（`import { IdleCost } from 'cdk-idle-cost'`）も同じように使えます。npmのパッケージはLinuxとmacOS（x64とarm64）に対応しています。Windowsでは、`go install`か、GitHub Releaseのバイナリを使ってください。
 
+Releasesのバイナリがこのリポジトリで作られたものかは、次のコマンドで確かめられます（v1.10.4より後の版）。
+
+```sh
+gh attestation verify <file> --repo badmintoncryer/cfn-idle-cost
+```
+
+npmのパッケージにも来歴（provenance）が付いていて、`npm audit signatures`で確かめられます。
+
 ## ライセンス
 
 Apache-2.0

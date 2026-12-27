@@ -10,6 +10,7 @@ on:
 permissions:
   contents: write
   id-token: write
+  attestations: write
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -18,10 +19,16 @@ jobs:
         with: { fetch-depth: 0, ref: "${{ inputs.tag || github.ref }}" }
       - uses: actions/setup-go@v7
         with: { go-version-file: go.mod }
+      # Leaves a draft (.goreleaser.yaml). An immutable release takes no more files
+      # once it is published, so publishing is the last step, and a run that failed
+      # halfway can be re-run: it replaces the draft.
       - uses: goreleaser/goreleaser-action@v7
         with: { args: release --clean }
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # Lets users check with `gh attestation verify` that this workflow built the files.
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with: { subject-checksums: dist/checksums.txt }
       - uses: actions/setup-node@v7
         with: { node-version: 24 }
       - run: npm install -g npm@latest
@@ -33,3 +40,6 @@ jobs:
         run: |
           git tag -f "${TAG%%.*}" "$TAG"
           git push -f origin "${TAG%%.*}"
+      - name: Publish the release
+        env: { GH_TOKEN: "${{ github.token }}", TAG: "${{ inputs.tag || github.ref_name }}" }
+        run: gh release edit "$TAG" --draft=false
